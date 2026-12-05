@@ -19,8 +19,9 @@ from typing import Optional
 
 from sqlmodel import Session, text
 from sqlalchemy import inspect
+from sqlalchemy.engine import Engine
 
-from app.db import engine
+from app.db import migration_engine
 from app.settings import settings
 
 # Set up logger
@@ -30,14 +31,21 @@ logger = logging.getLogger(__name__)
 class MigrationRunner:
     """Manages database migrations."""
 
-    def __init__(self, migrations_dir: Path):
+    def __init__(
+        self, migrations_dir: Path, migration_engine_override: Engine | None = None
+    ):
         self.migrations_dir = migrations_dir
         self.schema_version_table = "schema_version"
+        self.engine = (
+            migration_engine_override
+            if migration_engine_override is not None
+            else migration_engine
+        )
 
     @contextmanager
     def _locked_session(self):
         """Serialize initialisation across workers, retaining one PostgreSQL connection."""
-        with engine.connect() as connection:
+        with self.engine.connect() as connection:
             connection.exec_driver_sql("SET lock_timeout = '60s'")
             connection.exec_driver_sql("SELECT pg_advisory_lock(731940281)")
             connection.exec_driver_sql("RESET lock_timeout")

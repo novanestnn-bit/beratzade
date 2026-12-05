@@ -14,15 +14,28 @@ No Render or Vercel deployment is performed by these changes. Deployment needs o
 - Connection pools have configurable bounds, pre-ping, recycle and connect timeouts. SQL parameters and database URLs are not printed in startup errors. Failure logs identify migration file, statement number, exception type and SQLSTATE.
 - The container uses `python -m app.start`, binds `0.0.0.0`, honours `PORT` (default 8020), and disables reload. No frontend changes are included.
 
-## Render settings for a later approved deployment
+## Neon settings for a later approved deployment
 
 Use the repository backend directory as the Docker build context: Root Directory `back`, Dockerfile `./Dockerfile`. Leave the Docker Command override empty to use the image CMD, or explicitly use `python -m app.start`. No host dependency installation is needed. Render supplies `PORT`; do not hardcode a port override.
 
-Set secrets in Render, never in committed files:
+Set these as **secret environment variables on the existing Render backend service**, never in committed files or Vercel. Use Neon’s pooled connection string for normal requests and Neon’s direct connection string for migration/startup DDL. Both URLs must use `sslmode=require`; keep the URL values exactly as Neon provides them and do not paste them into chat or GitHub.
 
 | Variable | Value |
 | --- | --- |
-| `DATABASE_URL` | Internal URL from the PostgreSQL service in the same region/private network |
+| `DATABASE_URL` | Neon pooled connection string (`-pooler` hostname) |
+| `MIGRATION_DATABASE_URL` | Neon direct connection string (hostname without `-pooler`) |
+| `DB_POOL_SIZE` | `2` |
+| `DB_MAX_OVERFLOW` | `0` |
+| `DB_POOL_TIMEOUT` | `15` |
+| `DB_POOL_RECYCLE` | `300` |
+| `DB_CONNECT_TIMEOUT` | `10` |
+
+The direct URL is used by the versioned migration runner so its PostgreSQL advisory lock remains attached to a real server session. Runtime sessions use the pooled URL. The application normalizes both PostgreSQL URL schemes to psycopg 3 and preserves Neon’s SSL query parameters. If Neon rotates the password, update both secrets together and redeploy/restart the backend.
+
+Keep remaining secrets in Render, never in committed files:
+
+| Variable | Value |
+| --- | --- |
 | `PRODUCTION` | `true` |
 | `SECRET_KEY` | Strong independently generated signing secret |
 | `REFRESH_SECRET_KEY` | Different strong signing secret |
@@ -52,6 +65,8 @@ Supply `DATABASE_URL` and `READINESS_DATABASE_URL` from the isolated test setup.
 
 ## Remaining scope
 
-Actual Render PostgreSQL logs, live schema inventory, backup verification and deployment remain outstanding. Frontend/Vercel configuration, browser/mobile flows, Redis/websocket topology, cross-site cookies and a full security review require separate follow-up. The full backend suite must also run before production approval; focused tests do not establish full application readiness.
+The former Render Free PostgreSQL database is expired. Render documents a 14-day post-expiration upgrade grace period, after which it deletes the database; Free databases have no Render-managed backup. Recovering its contents requires restoring access during that grace period via a paid upgrade, which the owner has declined. No Render dump or full application backup was found in this repository. Migration files and reviewed Beratzade menu/image manifests are available, but they cannot reconstruct historical users, orders, settings, or uploaded image files. The checked-out upload directory contains eight files under tenant `1` and no Beratzade image directory, so those files are not treated as Beratzade assets. These records and images must not be represented as recovered data.
+
+Neon direct and pooled URLs have not yet been supplied to the runtime environment, so no live connection, schema migration, tenant/menu import, or production test has been run. Frontend/Vercel configuration is unchanged. Before production approval, configure both database secrets, verify Neon connectivity, inspect the new empty schema, apply migrations, then import only the reviewed Beratzade menu after verifying tenant identity. The full backend suite and browser smoke checks must also pass.
 
 References: [Render web services](https://render.com/docs/web-services), [Docker on Render](https://render.com/docs/docker), [SQLAlchemy URL configuration](https://docs.sqlalchemy.org/en/20/core/engines.html), [SQLAlchemy error reference](https://docs.sqlalchemy.org/en/20/errors.html).

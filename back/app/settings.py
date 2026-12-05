@@ -50,10 +50,13 @@ class Settings(BaseSettings):
     db_password: str = Field(default="pos", validation_alias="DB_PASSWORD", repr=False)
     db_name: str = Field(default="pos", validation_alias="DB_NAME")
     database_url_override: str = Field(default="", validation_alias="DATABASE_URL", repr=False)
-    db_pool_size: int = Field(default=5, ge=1, validation_alias="DB_POOL_SIZE")
-    db_max_overflow: int = Field(default=5, ge=0, validation_alias="DB_MAX_OVERFLOW")
-    db_pool_timeout: int = Field(default=30, ge=1, validation_alias="DB_POOL_TIMEOUT")
-    db_pool_recycle: int = Field(default=1800, ge=1, validation_alias="DB_POOL_RECYCLE")
+    migration_database_url_override: str = Field(
+        default="", validation_alias="MIGRATION_DATABASE_URL", repr=False
+    )
+    db_pool_size: int = Field(default=2, ge=1, validation_alias="DB_POOL_SIZE")
+    db_max_overflow: int = Field(default=0, ge=0, validation_alias="DB_MAX_OVERFLOW")
+    db_pool_timeout: int = Field(default=15, ge=1, validation_alias="DB_POOL_TIMEOUT")
+    db_pool_recycle: int = Field(default=300, ge=1, validation_alias="DB_POOL_RECYCLE")
     db_connect_timeout: int = Field(default=10, ge=1, validation_alias="DB_CONNECT_TIMEOUT")
 
     secret_key: str = Field(
@@ -438,24 +441,42 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> URL:
-        """Render's DATABASE_URL takes precedence; DB_* remains supported locally."""
+        """Resolve a PostgreSQL URL, including Neon pooled URLs, to psycopg 3."""
         if self.database_url_override.strip():
-            raw_url = self.database_url_override.strip()
-            if raw_url.startswith("postgres://"):
-                raw_url = "postgresql://" + raw_url[len("postgres://"):]
-            try:
-                url = make_url(raw_url)
-                if url.drivername not in ("postgresql", "postgresql+psycopg"):
-                    raise ValueError("unsupported database driver")
-                if not url.host or not url.database:
-                    raise ValueError("missing database host or name")
-            except Exception:
-                raise ValueError("DATABASE_URL must be a valid PostgreSQL URL with host and database") from None
-            return url.set(drivername="postgresql+psycopg")
+            return self._postgres_url(self.database_url_override, "DATABASE_URL")
         return URL.create(
             "postgresql+psycopg", username=self.db_user, password=self.db_password,
             host=self.db_host, port=self.db_port, database=self.db_name,
         )
+
+    @property
+    def migration_database_url(self) -> URL:
+        """Use Neon direct endpoint for migrations; fall back for non-pooled databases."""
+        if self.migration_database_url_override.strip():
+            return self._postgres_url(
+                self.migration_database_url_override, "MIGRATION_DATABASE_URL"
+            )
+        runtime_url = self.database_url
+        if runtime_url.host and "-pooler." in runtime_url.host:
+            raise ValueError("MIGRATION_DATABASE_URL is required when DATABASE_URL uses a pooled endpoint")
+        return runtime_url
+
+    @staticmethod
+    def _postgres_url(value: str, setting_name: str) -> URL:
+        raw_url = value.strip()
+        if raw_url.startswith("postgres://"):
+            raw_url = "postgresql://" + raw_url[len("postgres://"):]
+        try:
+            url = make_url(raw_url)
+            if url.drivername not in ("postgresql", "postgresql+psycopg"):
+                raise ValueError("unsupported database driver")
+            if not url.host or not url.database:
+                raise ValueError("missing database host or name")
+        except Exception:
+            raise ValueError(
+                f"{setting_name} must be a valid PostgreSQL URL with host and database"
+            ) from None
+        return url.set(drivername="postgresql+psycopg")
 
 
 settings = Settings()

@@ -22,6 +22,34 @@ def test_render_url_precedes_db_fields_and_preserves_ssl(scheme):
     assert "p@ss/word" not in str(url)
 
 
+def test_neon_direct_migration_url_is_separate_and_preserves_ssl():
+    config = configuration(
+        DATABASE_URL="postgresql://app:runtime@ep-example-pooler.eu-central-1.aws.neon.tech/app?sslmode=require",
+        MIGRATION_DATABASE_URL=(
+            "postgresql://app:direct@ep-example.eu-central-1.aws.neon.tech/app?sslmode=require"
+        ),
+    )
+    assert config.database_url.host.endswith("-pooler.eu-central-1.aws.neon.tech")
+    assert config.migration_database_url.host.endswith(".eu-central-1.aws.neon.tech")
+    assert config.migration_database_url.query["sslmode"] == "require"
+    assert "direct" not in str(config.migration_database_url)
+
+
+def test_migration_url_defaults_to_runtime_url_for_non_pooled_database():
+    config = configuration(DATABASE_URL="postgresql://app:secret@db.example.net/app?sslmode=require")
+    assert config.migration_database_url == config.database_url
+
+
+def test_pooled_database_requires_direct_migration_url():
+    config = configuration(
+        DATABASE_URL=(
+            "postgresql://app:secret@ep-example-pooler.eu-central-1.aws.neon.tech/app?sslmode=require"
+        )
+    )
+    with pytest.raises(ValueError, match="MIGRATION_DATABASE_URL is required"):
+        _ = config.migration_database_url
+
+
 def test_db_field_password_is_not_parsed_as_url_syntax():
     config = configuration(DB_PASSWORD="p@ss:/?#%word", DB_HOST="database", DB_PORT=5433)
     assert config.database_url.password == "p@ss:/?#%word"

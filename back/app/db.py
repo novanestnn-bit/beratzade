@@ -16,6 +16,19 @@ engine = create_engine(
     hide_parameters=True,
 )
 
+# Keep schema DDL and advisory locks off Neon/PgBouncer's transaction-pooled
+# endpoint. Set MIGRATION_DATABASE_URL to Neon’s direct connection URL.
+migration_engine = create_engine(
+    settings.migration_database_url,
+    pool_pre_ping=True,
+    pool_size=1,
+    max_overflow=0,
+    pool_timeout=settings.db_pool_timeout,
+    pool_recycle=settings.db_pool_recycle,
+    connect_args={"connect_timeout": settings.db_connect_timeout},
+    hide_parameters=True,
+)
+
 
 def create_db_and_tables() -> None:
     if settings.is_production:
