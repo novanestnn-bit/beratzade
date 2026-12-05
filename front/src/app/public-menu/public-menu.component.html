@@ -55,6 +55,9 @@
           @if (errorKind() === 'menu_load_failed' && tenantId()) {
             <button type="button" class="menu-retry" (click)="retryMenu()">{{ 'MENU_EXPERIENCE.RETRY' | translate }}</button>
           }
+          @if (errorKind() === 'tenant_not_found') {
+            <button type="button" class="menu-retry" (click)="retryTenant()">{{ 'MENU_EXPERIENCE.RETRY' | translate }}</button>
+          }
           @if (tenantId() > 0) {
             <a
               [routerLink]="bookRouterLink()"

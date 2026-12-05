@@ -36,37 +36,39 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: var(--space-5);
-      background: var(--color-bg);
+      padding: clamp(1rem, 5vw, 3rem);
+      color: #1d1d1f;
+      background: radial-gradient(ellipse at top, #fff 0%, #f5f5f7 72%);
     }
     .auth-card {
       width: 100%;
-      max-width: 400px;
-      background: var(--color-surface);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
-      padding: var(--space-8);
+      max-width: 440px;
+      background: #fff;
+      border: 1px solid #e8e8ed;
+      border-radius: 24px;
+      box-shadow: 0 18px 55px rgba(0,0,0,.07);
+      padding: clamp(1.5rem, 6vw, 2.75rem);
       text-align: center;
     }
-    .auth-header h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: var(--space-4); }
+    .auth-header h1 { font-size: clamp(1.8rem, 5vw, 2.2rem); letter-spacing: -.04em; font-weight: 650; margin-bottom: 1.25rem; }
     .error-banner {
-      background: rgba(220, 38, 38, 0.1);
-      color: var(--color-error);
+      background: #fff1f0;
+      color: #a61b1b;
       padding: var(--space-3) var(--space-4);
-      border-radius: var(--radius-md);
+      border-radius: 12px;
       font-size: 0.875rem;
       margin-bottom: var(--space-4);
     }
     .success-banner {
-      background: rgba(22, 163, 74, 0.12);
-      color: var(--color-success, #15803d);
+      background: #effaf1;
+      color: #248a3d;
       padding: var(--space-3) var(--space-4);
-      border-radius: var(--radius-md);
+      border-radius: 12px;
       font-size: 0.9375rem;
       margin-bottom: var(--space-4);
     }
     .auth-actions-foot a {
-      color: var(--color-primary);
+      color: #06c;
       font-weight: 500;
       text-decoration: none;
     }

@@ -17,7 +17,7 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
             <p class="muted">
               {{ 'CUSTOMER_HOME.SIGNED_IN_AS' | translate }}
               <strong>{{ me()!.email }}</strong>
-              ·
+              Â·
               @if (me()!.email_verified) {
                 <span class="ok">{{ 'CUSTOMER_HOME.EMAIL_VERIFIED' | translate }}</span>
               } @else {
@@ -66,7 +66,7 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
                   <td>#{{ o.id }}</td>
                   <td>{{ o.status }}</td>
                   <td>{{ o.order_channel }}</td>
-                  <td>{{ o.created_at || '—' }}</td>
+                  <td>{{ o.created_at || 'â€”' }}</td>
                 </tr>
               }
             </tbody>
@@ -80,44 +80,53 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
     </div>
   `,
   styles: [`
-    .page { max-width: 720px; margin: 0 auto; padding: var(--space-6) var(--space-5); }
+    :host { display: block; min-height: 100vh; color: #1d1d1f; background: #f5f5f7; }
+    .page { max-width: 900px; min-height: 100vh; margin: 0 auto; padding: clamp(2rem, 7vw, 5rem) clamp(1rem, 4vw, 2.5rem); }
+    .page-header, .orders { background: #fff; border: 1px solid #e8e8ed; border-radius: 24px; box-shadow: 0 8px 30px rgba(0,0,0,.04); }
     .page-header {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4);
-      margin-bottom: var(--space-6);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+      margin-bottom: 1.25rem; padding: clamp(1.5rem, 4vw, 2.5rem);
     }
-    h1 { font-size: 1.75rem; font-weight: 600; margin: 0 0 var(--space-2); }
-    h2 { font-size: 1.25rem; font-weight: 600; margin: 0 0 var(--space-2); }
-    .muted { color: var(--color-text-muted); font-size: 0.9375rem; }
-    .ok { color: var(--color-success, #15803d); }
-    .warn { color: var(--color-warning, #b45309); }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing: -.04em; font-weight: 650; margin: 0 0 .75rem; }
+    h2 { font-size: 1.4rem; letter-spacing: -.025em; font-weight: 600; margin: 0 0 .5rem; }
+    .muted { color: #6e6e73; font-size: .95rem; line-height: 1.6; }
+    .ok { color: #248a3d; }
+    .warn { color: #a15c00; }
     .btn-logout {
-      padding: var(--space-2) var(--space-4);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      background: var(--color-surface);
-      cursor: pointer;
+      padding: .7rem 1rem; border: 1px solid #d2d2d7; border-radius: 999px;
+      background: #fff; color: #1d1d1f; font: inherit; font-size: .9rem; cursor: pointer;
     }
+    .btn-logout:hover { background: #f5f5f7; }
+    .orders { padding: clamp(1.25rem, 4vw, 2rem); }
+    .orders > .muted { margin: 0 0 1.25rem; }
+    [data-testid="customer-orders-empty"] { color: #6e6e73; padding: 1.25rem 0; }
     .banner-warn {
-      background: rgba(245, 158, 11, 0.12);
-      border-radius: var(--radius-md);
-      padding: var(--space-4);
-      margin-bottom: var(--space-5);
+      background: #fff8e8; color: #553600; border: 1px solid #f4dfb4;
+      border-radius: 16px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem;
     }
     .btn-link {
-      background: none; border: none; color: var(--color-primary);
-      font-weight: 500; cursor: pointer; padding: 0; margin-top: var(--space-2);
+      background: none; border: none; color: #06c; font: inherit;
+      font-weight: 600; cursor: pointer; padding: 0; margin-top: .5rem;
     }
     .btn-link:disabled { opacity: 0.6; }
-    table { width: 100%; border-collapse: collapse; margin-top: var(--space-3); }
-    th, td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { text-align: left; padding: .9rem .75rem; border-bottom: 1px solid #e8e8ed; }
+    th { color: #6e6e73; font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+    td { font-size: .94rem; }
+    tbody tr:last-child td { border-bottom: 0; }
     .error-banner {
-      background: rgba(220, 38, 38, 0.1);
-      color: var(--color-error);
-      padding: var(--space-3);
-      border-radius: var(--radius-md);
+      background: #fff1f0; color: #a61b1b; padding: 1rem; border-radius: 12px;
     }
-    .foot { margin-top: var(--space-8); text-align: center; }
-    .foot a { color: var(--color-primary); }
+    .foot { margin-top: 2rem; text-align: center; }
+    .foot a { color: #06c; text-decoration: none; }
+    .foot a:hover { text-decoration: underline; }
+    @media (max-width: 560px) {
+      .page-header { align-items: center; }
+      .page-header .muted { overflow-wrap: anywhere; }
+      .btn-logout { flex: 0 0 auto; }
+      .orders { overflow-x: auto; }
+      table { min-width: 520px; }
+    }
   `],
 })
 export class CustomerHomeComponent implements OnInit {

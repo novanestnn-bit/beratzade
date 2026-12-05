@@ -13,7 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer, Meta, SafeResourceUrl, SafeStyle, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { merge } from 'rxjs';
+import { merge, timeout } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   ApiService,
@@ -203,7 +203,11 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
     }
     this.updateDocumentTitle();
 
-    this.api.getPublicTenant(refParam).subscribe({
+    this.loadTenant(refParam);
+  }
+
+  private loadTenant(refParam: string): void {
+    this.api.getPublicTenant(refParam).pipe(timeout(15000)).subscribe({
       next: (t) => {
         this.tenant.set(t);
         this.tenantId.set(t.id);
@@ -246,7 +250,7 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
   private loadMenu(tenantId: number): void {
     this.menuLoading.set(true);
     const version = ++this.menuRequestVersion;
-    this.api.getPublicTenantMenu(tenantId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.getPublicTenantMenu(tenantId).pipe(timeout(20000), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         if (version !== this.menuRequestVersion) return;
         this.refreshFailed.set(false);
@@ -271,7 +275,7 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
     if (!tid) return;
     if (!background) this.menuLoading.set(true);
     const version = ++this.menuRequestVersion;
-    this.api.getPublicTenantMenu(tid).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.getPublicTenantMenu(tid).pipe(timeout(20000), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         if (version !== this.menuRequestVersion) return;
         this.refreshFailed.set(false);
@@ -448,6 +452,14 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
       this.loading.set(true);
       this.loadMenu(this.tenantId());
     } else this.reloadMenu(true);
+  }
+
+  retryTenant(): void {
+    const tenantRef = this.route.snapshot.paramMap.get('tenantId')?.trim();
+    if (!tenantRef) return;
+    this.errorKind.set(null);
+    this.loading.set(true);
+    this.loadTenant(tenantRef);
   }
 
   backToTop(): void {

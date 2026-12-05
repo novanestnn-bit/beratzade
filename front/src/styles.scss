@@ -72,6 +72,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Customer account pages stay white regardless of surrounding theme. */
+body:has(app-customer-home),
+body:has(app-customer-login),
+body:has(app-customer-register),
+body:has(app-customer-verify-email) {
+  background: #fff;
+  color: #1d1d1f;
+}
+
 a {
   color: var(--color-primary);
   text-decoration: none;

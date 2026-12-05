@@ -60,10 +60,10 @@ import { LegalLinksComponent } from '../shared/legal-links.component';
 
         <div class="auth-actions-foot">
           <a routerLink="/customer/register" data-testid="customer-login-register">{{ 'CUSTOMER_AUTH.NO_ACCOUNT' | translate }}</a>
-          <span class="auth-foot-sep" aria-hidden="true">·</span>
+          <span class="auth-foot-sep" aria-hidden="true">Â·</span>
           <a routerLink="/login">{{ 'CUSTOMER_AUTH.BACK_STAFF_LOGIN' | translate }}</a>
           @if (legalTermsUrl() || legalPrivacyUrl()) {
-            <span class="auth-foot-sep" aria-hidden="true">·</span>
+            <span class="auth-foot-sep" aria-hidden="true">Â·</span>
             <app-legal-links [inline]="true" [termsUrl]="legalTermsUrl()" [privacyUrl]="legalPrivacyUrl()" />
           }
         </div>
@@ -76,61 +76,70 @@ import { LegalLinksComponent } from '../shared/legal-links.component';
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: var(--space-5);
-      background: var(--color-bg);
+      padding: clamp(1rem, 5vw, 3rem);
+      color: #1d1d1f;
+      background: radial-gradient(ellipse at top, #fff 0%, #f5f5f7 72%);
     }
     .auth-card {
       width: 100%;
-      max-width: 400px;
-      background: var(--color-surface);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
-      padding: var(--space-8);
+      max-width: 440px;
+      background: #fff;
+      border: 1px solid #e8e8ed;
+      border-radius: 24px;
+      box-shadow: 0 18px 55px rgba(0,0,0,.07);
+      padding: clamp(1.5rem, 6vw, 2.75rem);
     }
-    .auth-header { text-align: center; margin-bottom: var(--space-6); }
-    .auth-header h1 { font-size: 1.75rem; font-weight: 600; color: var(--color-text); margin-bottom: var(--space-2); }
-    .auth-header p { color: var(--color-text-muted); font-size: 0.9375rem; }
+    .auth-header { text-align: center; margin-bottom: 2rem; }
+    .auth-header h1 { font-size: clamp(1.8rem, 5vw, 2.2rem); letter-spacing: -.04em; font-weight: 650; color: #1d1d1f; margin-bottom: .5rem; }
+    .auth-header p { color: #6e6e73; font-size: .96rem; }
     .form-group { margin-bottom: var(--space-4); }
-    .form-group label { display: block; margin-bottom: var(--space-2); font-weight: 500; color: var(--color-text); }
+    .form-group label { display: block; margin-bottom: .5rem; font-weight: 550; color: #1d1d1f; }
     .form-group input {
       width: 100%;
       padding: var(--space-3);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
+      border: 1px solid #d2d2d7;
+      border-radius: 12px;
       font-size: 1rem;
+      background: #fff;
+      color: #1d1d1f;
+      outline: none;
+      transition: border-color .18s, box-shadow .18s;
     }
+    .form-group input:focus { border-color: #06c; box-shadow: 0 0 0 4px rgba(0,102,204,.13); }
     .input-with-toggle { position: relative; display: flex; }
     .input-with-toggle input { flex: 1; padding-right: 2.75rem; }
     .input-with-toggle .pw-toggle {
       position: absolute; right: var(--space-2); top: 50%; transform: translateY(-50%);
       background: none; border: none; padding: var(--space-1); cursor: pointer;
-      color: var(--color-text-muted); display: flex; align-items: center; justify-content: center;
+      color: #6e6e73; display: flex; align-items: center; justify-content: center;
     }
     .error-banner {
-      background: rgba(220, 38, 38, 0.1);
-      color: var(--color-error);
+      background: #fff1f0;
+      color: #a61b1b;
       padding: var(--space-3) var(--space-4);
-      border-radius: var(--radius-md);
+      border-radius: 12px;
       font-size: 0.875rem;
       margin-bottom: var(--space-4);
     }
     .btn-submit {
       width: 100%;
       padding: var(--space-4);
-      background: var(--color-primary);
+      background: #0071e3;
       color: white;
       border: none;
-      border-radius: var(--radius-md);
+      border-radius: 12px;
       font-size: 1rem;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
+      transition: background .18s, transform .18s;
     }
+    .btn-submit:hover:not(:disabled) { background: #0077ed; transform: translateY(-1px); }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
     .auth-actions-foot {
       margin-top: var(--space-5);
       text-align: center;
       font-size: 0.9375rem;
-      color: var(--color-text-muted);
+      color: #6e6e73;
       line-height: 1.6;
       display: flex;
       flex-wrap: wrap;
@@ -139,7 +148,7 @@ import { LegalLinksComponent } from '../shared/legal-links.component';
       row-gap: var(--space-2);
     }
     .auth-actions-foot > a {
-      color: var(--color-primary);
+      color: #06c;
       font-weight: 500;
       text-decoration: none;
     }
