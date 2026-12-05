@@ -5,6 +5,7 @@ from app.seeds.seed_beratzade_menu import (
     MENU,
     TENANT_ID,
     _deactivate_known_legacy_rows,
+    _ensure_beratzade_tenant,
     _menu_product_id_map,
     normalize_name,
     menu_subcategory,
@@ -46,6 +47,39 @@ def test_approved_menu_catalog_has_69_priced_items_and_16_categories():
     assert "Çorba Çeşitleri" in CATEGORIES
     assert all("DEMO" not in name.upper() for _, name, _, _ in MENU)
     assert TENANT_ID == 89
+
+
+def test_empty_database_recovery_restores_only_known_tenant_identity():
+    from unittest.mock import Mock
+
+    session = Mock()
+    session.get.return_value = None
+    session.exec.side_effect = [
+        Mock(first=Mock(return_value=None)),
+        Mock(first=Mock(return_value=None)),
+        Mock(),
+    ]
+
+    tenant = _ensure_beratzade_tenant(session)
+
+    assert tenant.id == 89
+    assert tenant.name == "Beratzade Kebap & Kahvaltı Salonu"
+    assert tenant.public_slug == "beratzade-kebap-kahvalti-salonu"
+    session.add.assert_called_once_with(tenant)
+    session.flush.assert_called_once()
+
+
+def test_empty_database_recovery_refuses_if_another_tenant_exists():
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    session = Mock()
+    session.get.return_value = None
+    session.exec.return_value.first.return_value = SimpleNamespace(id=1)
+
+    with pytest.raises(RuntimeError, match="refusing to create a second tenant"):
+        _ensure_beratzade_tenant(session)
+    session.add.assert_not_called()
 
 def test_requested_beverages_have_the_approved_prices():
     from app.seeds.add_beratzade_beverages import BEVERAGES as BEVERAGE_IMPORT_ROWS

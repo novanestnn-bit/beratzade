@@ -12,7 +12,7 @@ import os
 import re
 import unicodedata
 
-from sqlmodel import Session, select
+from sqlmodel import Session, select, text
 
 from app import models
 from app.db import engine
@@ -22,6 +22,7 @@ from app.seeds.beratzade_menu_images import menu_image_filename
 
 TENANT_NAME = "Beratzade Kebap & Kahvaltı Salonu"
 TENANT_ID = 89
+TENANT_SLUG = "beratzade-kebap-kahvalti-salonu"
 MENU = [
     # Category, name, price in kuruş, description
     ("Börekler & Hamur İşleri", "Sigara Böreği (Adet)", 2500, None),
@@ -131,6 +132,53 @@ def _menu_product_id_map() -> dict[str, int]:
     }
 
 
+def _ensure_beratzade_tenant(session: Session) -> models.Tenant:
+    """Use the existing restaurant or recreate its known identity in a truly empty DB."""
+    tenant = session.get(models.Tenant, TENANT_ID)
+    if tenant is not None:
+        if normalize_name(tenant.name) != normalize_name(TENANT_NAME):
+            raise RuntimeError(
+                f"Expected tenant {TENANT_ID} to be the Beratzade restaurant; refusing import."
+            )
+        if tenant.public_slug not in (None, "", TENANT_SLUG):
+            raise RuntimeError(
+                f"Tenant {TENANT_ID} has a different public slug; refusing to change existing links."
+            )
+        slug_owner = session.exec(
+            select(models.Tenant.id).where(
+                models.Tenant.public_slug == TENANT_SLUG,
+                models.Tenant.id != TENANT_ID,
+            )
+        ).first()
+        if slug_owner is not None:
+            raise RuntimeError("Beratzade public slug is already assigned; refusing import.")
+        tenant.public_slug = TENANT_SLUG
+        return tenant
+
+    existing_tenant = session.exec(select(models.Tenant).limit(1)).first()
+    if existing_tenant is not None:
+        raise RuntimeError(
+            f"Tenant {TENANT_ID} is missing but tenant {existing_tenant.id} exists; "
+            "refusing to create a second tenant during recovery."
+        )
+
+    slug_owner = session.exec(
+        select(models.Tenant.id).where(models.Tenant.public_slug == TENANT_SLUG)
+    ).first()
+    if slug_owner is not None:
+        raise RuntimeError("Beratzade public slug is already assigned; refusing import.")
+
+    tenant = models.Tenant(id=TENANT_ID, name=TENANT_NAME, public_slug=TENANT_SLUG)
+    session.add(tenant)
+    session.flush()
+    # Explicitly restoring ID 89 must advance the SERIAL sequence for later tenants.
+    session.exec(text(
+        "SELECT setval(pg_get_serial_sequence('tenant', 'id'), "
+        "(SELECT MAX(id) FROM tenant), true)"
+    ))
+    return tenant
+
+
 def _deactivate_known_legacy_rows(session: Session, tenant_id: int) -> int:
     """Preserve history while removing the known duplicate and headings from sale."""
     expected = {
@@ -197,11 +245,7 @@ def run() -> None:
         tenant_ref=settings.local_dev_tenant_ref,
     )
     with Session(engine) as session:
-        tenant = session.get(models.Tenant, TENANT_ID)
-        if tenant is None or normalize_name(tenant.name) != normalize_name(TENANT_NAME):
-            raise RuntimeError(
-                f"Expected tenant {TENANT_ID} to be the Beratzade restaurant; refusing import."
-            )
+        tenant = _ensure_beratzade_tenant(session)
         tenant.custom_subcategories = {
             category: SUBCATEGORIES.get(category, []) for category in CATEGORIES
         }
@@ -241,11 +285,11 @@ def run() -> None:
             preferred_id = product_id_map.get(key)
             if preferred_id is not None:
                 preferred = session.get(models.Product, preferred_id)
-                if preferred is None or preferred.tenant_id != tenant.id:
+                if preferred is not None and preferred.tenant_id != tenant.id:
                     raise RuntimeError(
                         f"Expected approved product ID {preferred_id} for {name!r} in tenant {tenant.id}."
                     )
-                matches = [preferred]
+                matches = [preferred] if preferred is not None else by_name.get(key, [])
             else:
                 matches = by_name.get(key, [])
             if len(matches) > 1:
