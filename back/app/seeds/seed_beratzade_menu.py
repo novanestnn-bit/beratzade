@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import re
 import unicodedata
+import argparse
 
 from sqlmodel import Session, select, text
 
@@ -132,7 +133,9 @@ def _menu_product_id_map() -> dict[str, int]:
     }
 
 
-def _ensure_beratzade_tenant(session: Session) -> models.Tenant:
+def _ensure_beratzade_tenant(
+    session: Session, *, advance_id_sequence: bool = True
+) -> models.Tenant:
     """Use the existing restaurant or recreate its known identity in a truly empty DB."""
     tenant = session.get(models.Tenant, TENANT_ID)
     if tenant is not None:
@@ -172,10 +175,11 @@ def _ensure_beratzade_tenant(session: Session) -> models.Tenant:
     session.add(tenant)
     session.flush()
     # Explicitly restoring ID 89 must advance the SERIAL sequence for later tenants.
-    session.exec(text(
-        "SELECT setval(pg_get_serial_sequence('tenant', 'id'), "
-        "(SELECT MAX(id) FROM tenant), true)"
-    ))
+    if advance_id_sequence:
+        session.exec(text(
+            "SELECT setval(pg_get_serial_sequence('tenant', 'id'), "
+            "(SELECT MAX(id) FROM tenant), true)"
+        ))
     return tenant
 
 
@@ -221,6 +225,8 @@ def validate_seed_environment(
             )
         if not database_host or not database_name:
             raise RuntimeError("Refusing production import without a configured database target.")
+        if not database_host.lower().endswith(".neon.tech"):
+            raise RuntimeError("Refusing production import: database host is not a Neon endpoint.")
         return
     if not opt_in:
         raise RuntimeError("Set ALLOW_BERATZADE_MENU_IMPORT=1 to explicitly run this local import.")
@@ -230,7 +236,7 @@ def validate_seed_environment(
         raise RuntimeError("LOCAL_DEV_TENANT_REF must identify the Beratzade public slug.")
 
 
-def run() -> None:
+def run(*, dry_run: bool = False) -> None:
     validate_seed_environment(
         production=settings.is_production,
         opt_in=os.environ.get("ALLOW_BERATZADE_MENU_IMPORT") == "1",
@@ -245,7 +251,9 @@ def run() -> None:
         tenant_ref=settings.local_dev_tenant_ref,
     )
     with Session(engine) as session:
-        tenant = _ensure_beratzade_tenant(session)
+        tenant = _ensure_beratzade_tenant(
+            session, advance_id_sequence=not dry_run
+        )
         tenant.custom_subcategories = {
             category: SUBCATEGORIES.get(category, []) for category in CATEGORIES
         }
@@ -437,12 +445,26 @@ def run() -> None:
                 question.required = True
                 session.add(question)
         deactivated = _deactivate_known_legacy_rows(session, tenant.id)
-        session.commit()
-        print(
-            f"Beratzade menu import: tenant={tenant.id}, created={created}, "
-            f"updated={updated}, deactivated_legacy={deactivated}, listed_items={len(MENU)}"
-        )
+        if dry_run:
+            session.flush()
+            session.rollback()
+            print(
+                f"Dry run rolled back: tenant={tenant.id}, would_create={created}, "
+                f"would_update={updated}, legacy_rows_to_deactivate={deactivated}, "
+                f"listed_items={len(MENU)}"
+            )
+        else:
+            session.commit()
+            print(
+                f"Beratzade menu import: tenant={tenant.id}, created={created}, "
+                f"updated={updated}, deactivated_legacy={deactivated}, listed_items={len(MENU)}"
+            )
 
 
 if __name__ == "__main__":
-    run()
+    parser = argparse.ArgumentParser(description="Import the approved Beratzade menu")
+    parser.add_argument(
+        "--dry-run", action="store_true",
+        help="apply inside a transaction and roll it back after validating the import",
+    )
+    run(dry_run=parser.parse_args().dry_run)

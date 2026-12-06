@@ -175,7 +175,7 @@ def test_production_import_requires_two_explicit_gates_and_tenant_89():
             opt_in=False,
             production_opt_in=True,
             confirmed_tenant_id=1,
-            database_host="database.internal",
+        database_host="ep-example-pooler.eu-central-1.aws.neon.tech",
             database_name="beratzade",
             tenant_ref="",
         )
@@ -185,10 +185,21 @@ def test_production_import_requires_two_explicit_gates_and_tenant_89():
         opt_in=False,
         production_opt_in=True,
         confirmed_tenant_id=89,
-        database_host="database.internal",
+        database_host="ep-example-pooler.eu-central-1.aws.neon.tech",
         database_name="beratzade",
         tenant_ref="",
     )
+
+    with pytest.raises(RuntimeError, match="not a Neon endpoint"):
+        validate_seed_environment(
+            production=True,
+            opt_in=False,
+            production_opt_in=True,
+            confirmed_tenant_id=89,
+            database_host="database.internal",
+            database_name="beratzade",
+            tenant_ref="",
+        )
 
 
 def test_import_refuses_wrong_database_or_tenant():

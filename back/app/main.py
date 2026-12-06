@@ -2997,6 +2997,15 @@ def register(
 
     if len(user_count) == 0 and len(tenant_count) == 1:
         tenant = tenant_count[0]
+        if (
+            settings.is_production
+            and tenant.id == 89
+            and tenant.public_slug == "beratzade-kebap-kahvalti-salonu"
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="The Beratzade owner account must be provisioned by the trusted backend command.",
+            )
     else:
         tenant = models.Tenant(
             name=tenant_name,
