@@ -26,14 +26,16 @@ STANDARD_CATEGORY_ORDER: list[str] = [
 _STANDARD_CATEGORY_SET = set(STANDARD_CATEGORY_ORDER)
 
 
-def normalize_custom_subcategories(stored: dict | None) -> dict[str, list[str]]:
+def normalize_custom_subcategories(
+    stored: dict | None, *, preserve_category_names: bool = False
+) -> dict[str, list[str]]:
     """Return category -> sorted unique subcategory names from tenant JSONB."""
     if not stored or not isinstance(stored, dict):
         return {}
     out: dict[str, list[str]] = {}
     for category, names in stored.items():
         raw_cat = (str(category) if category is not None else "").strip()
-        cat = normalize_product_category(raw_cat) or raw_cat
+        cat = raw_cat if preserve_category_names else (normalize_product_category(raw_cat) or raw_cat)
         if not cat:
             continue
         if not isinstance(names, list):
@@ -108,12 +110,15 @@ def merge_category_subcategory_maps(
 def tenant_categories_for_ui(session: Session, tenant_id: int) -> dict[str, list[str]]:
     """Catalog + tenant custom + product-derived subcategories for staff UI."""
     tenant = session.get(models.Tenant, tenant_id)
-    custom = normalize_custom_subcategories(
-        tenant.custom_subcategories if tenant else None
-    )
     from .menu_product_rules import is_beratzade_tenant_name
 
-    if tenant and is_beratzade_tenant_name(tenant.name) and custom:
+    is_beratzade = bool(tenant and is_beratzade_tenant_name(tenant.name))
+    custom = normalize_custom_subcategories(
+        tenant.custom_subcategories if tenant else None,
+        preserve_category_names=is_beratzade,
+    )
+
+    if is_beratzade and custom:
         return custom
     merged = merge_category_subcategory_maps(
         catalog_subcategories(session),
@@ -153,7 +158,12 @@ def _load_tenant_custom(session: Session, tenant_id: int) -> tuple[models.Tenant
     tenant = session.get(models.Tenant, tenant_id)
     if not tenant:
         raise LookupError("Tenant not found")
-    return tenant, normalize_custom_subcategories(tenant.custom_subcategories)
+    from .menu_product_rules import is_beratzade_tenant_name
+
+    return tenant, normalize_custom_subcategories(
+        tenant.custom_subcategories,
+        preserve_category_names=is_beratzade_tenant_name(tenant.name),
+    )
 
 
 def _save_custom(tenant: models.Tenant, custom: dict[str, list[str]]) -> None:

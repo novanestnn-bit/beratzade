@@ -582,10 +582,14 @@ def build_public_tenant_menu(
         order_channel=order_channel,
     )
     categories = group_products_into_categories(products, lang)
-    custom_categories = normalize_custom_subcategories(tenant.custom_subcategories)
     from .menu_product_rules import is_beratzade_tenant_name
 
-    if is_beratzade_tenant_name(tenant.name):
+    is_beratzade = is_beratzade_tenant_name(tenant.name)
+    custom_categories = normalize_custom_subcategories(
+        tenant.custom_subcategories,
+        preserve_category_names=is_beratzade,
+    )
+    if is_beratzade:
         for name in beratzade_menu_category_names():
             custom_categories.setdefault(name, [])
     category_tree = group_products_into_category_tree(products, custom_categories)

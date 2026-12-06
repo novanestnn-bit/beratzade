@@ -451,13 +451,14 @@ def run(*, dry_run: bool = False) -> None:
             print(
                 f"Dry run rolled back: tenant={tenant.id}, would_create={created}, "
                 f"would_update={updated}, legacy_rows_to_deactivate={deactivated}, "
-                f"listed_items={len(MENU)}"
+                f"listed_items={len(MENU)}, categories={len(CATEGORIES)}"
             )
         else:
             session.commit()
             print(
                 f"Beratzade menu import: tenant={tenant.id}, created={created}, "
-                f"updated={updated}, deactivated_legacy={deactivated}, listed_items={len(MENU)}"
+                f"updated={updated}, deactivated_legacy={deactivated}, "
+                f"listed_items={len(MENU)}, categories={len(CATEGORIES)}"
             )
 
 
