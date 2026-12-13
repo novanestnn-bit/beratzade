@@ -4,7 +4,7 @@
   "installCommand": "npm ci --ignore-scripts",
   "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist/front/browser",
-  "git": { "deploymentEnabled": false },
+  "git": { "deploymentEnabled": { "*": false, "integrate/beratzade-pos": true } },
   "routes": [
     {
       "src": "/api(?:/(.*))?",

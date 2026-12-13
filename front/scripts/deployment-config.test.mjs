@@ -97,10 +97,13 @@ test('API rewrite strips only the API prefix and precedes the SPA fallback', () 
   assert.ok(!fallback.test('/missing.js'));
   assert.ok(deployment.routes.some((route) => route.handle === 'filesystem'));
 });
-test('Vercel uses a static Angular build and requires manual Git deployment', () => {
+test('Vercel uses a static Angular build and deploys only the Beratzade production branch', () => {
   assert.equal(deployment.outputDirectory, 'dist/front/browser');
   assert.equal(deployment.buildCommand, 'npm run build:vercel');
   assert.equal(deployment.installCommand, 'npm ci --ignore-scripts');
-  assert.equal(deployment.git.deploymentEnabled, false);
+  assert.deepEqual(deployment.git.deploymentEnabled, {
+    '*': false,
+    'integrate/beratzade-pos': true,
+  });
   assert.equal(deployment.routes.find((route) => route.src === '/').headers.Location, '/beratzade');
 });
