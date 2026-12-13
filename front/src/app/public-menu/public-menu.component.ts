@@ -13,7 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer, Meta, SafeResourceUrl, SafeStyle, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { merge, timeout } from 'rxjs';
+import { timeout } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   ApiService,
@@ -131,8 +131,9 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
   isCategoryRoute = computed(() => Boolean(this.categorySlug()));
   isBeratzadeMenuOnly = computed(() => {
     const tenant = this.tenant();
-    if (!tenant) return false;
-    return isBeratzadeMenuTenant(tenant.name, tenant.public_slug);
+    if (tenant) return isBeratzadeMenuTenant(tenant.name, tenant.public_slug);
+    const tenantRef = this.route.snapshot.paramMap.get('tenantId')?.trim() ?? '';
+    return tenantRef === '89' || isBeratzadeMenuTenant('', tenantRef);
   });
 
   constructor() {
@@ -147,11 +148,7 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
       this.language.setLanguage(langParam.trim());
     }
 
-    merge(
-      this.translate.onLangChange,
-      this.translate.onTranslationChange,
-      this.translate.onDefaultLangChange,
-    )
+    this.translate.onLangChange
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.updateDocumentTitle();

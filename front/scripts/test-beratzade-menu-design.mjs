@@ -14,6 +14,11 @@ const tenant = {
   logo_filename: null,
   header_background_filename: null,
 };
+const landingTenant = {
+  ...tenant,
+  id: 89,
+  public_slug: 'beratzade-kebap-kahvalti-salonu',
+};
 const product = (id, name, category, image_url = null) => ({
   id,
   source: 'product',
@@ -51,41 +56,82 @@ const browser = await puppeteer.launch({
 });
 const writes = [];
 const runtimeErrors = [];
+let delayedInitialResponses = 0;
+let landingTenantListRequests = 0;
 try {
   const page = await browser.newPage();
   await page.setRequestInterception(true);
   page.on('pageerror', error => runtimeErrors.push(error.message));
-  page.on('request', request => {
+  page.on('request', async request => {
     const url = new URL(request.url());
+    const pathname = url.pathname.replace(/^\/api(?=\/)/, '');
     if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method())) {
       writes.push(`${request.method()} ${url.pathname}`);
       return request.abort('blockedbyclient');
     }
-    if (url.pathname === '/api/users/me') {
+    if (pathname === '/users/me') {
       return request.respond({ status: 200, contentType: 'application/json', body: 'null' });
     }
-    if (url.pathname === '/api/public/tenants/beratzade-test-fixture') {
+    if (pathname === '/public/tenants/beratzade-test-fixture') {
+      if (delayedInitialResponses < 2) {
+        delayedInitialResponses += 1;
+        await new Promise(resolve => setTimeout(resolve, 350));
+      }
       return request.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(tenant) });
     }
-    if (url.pathname === `/api/public/tenants/${tenant.id}/menu`) {
+    if (pathname === '/public/tenants') {
+      landingTenantListRequests += 1;
+      return request.respond({ status: 200, contentType: 'application/json', body: JSON.stringify([landingTenant]) });
+    }
+    if (pathname === `/public/tenants/${landingTenant.public_slug}`) {
+      await new Promise(resolve => setTimeout(resolve, 350));
+      return request.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(landingTenant) });
+    }
+    if (pathname === `/public/tenants/${landingTenant.id}/menu`) {
+      await new Promise(resolve => setTimeout(resolve, 350));
+      return request.respond({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ...fullMenu, tenant_id: landingTenant.id, tenant_name: landingTenant.name }),
+      });
+    }
+    if (pathname === `/public/tenants/${tenant.id}/menu`) {
+      if (delayedInitialResponses < 2) {
+        delayedInitialResponses += 1;
+        await new Promise(resolve => setTimeout(resolve, 350));
+      }
       return request.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(currentMenu) });
     }
     return request.continue();
   });
 
   await page.setViewport({ width: 390, height: 844 });
-  await page.goto(`${base}/public-menu/${tenant.public_slug}?lang=tr`, { waitUntil: 'networkidle2' });
+  const initialNavigation = page.goto(`${base}/public-menu/${tenant.public_slug}?lang=tr`, { waitUntil: 'networkidle2' });
+  await page.waitForSelector('[data-testid="beratzade-startup-menu"]');
+  assert.equal(await page.$$eval('.beratzade-choice-card', cards => cards.length), 2, 'Static menu choices must appear during a delayed API response');
+  assert.equal(await page.$('.public-menu-product'), null, 'Loading view must not show stale product prices');
+  await initialNavigation;
+  await page.waitForFunction(() => !document.querySelector('[data-testid="beratzade-startup-menu"]'));
   await page.waitForSelector('.beratzade-choice-card');
   assert.equal(await page.$$eval('.beratzade-choice-card', cards => cards.length), 2);
   assert.equal(await page.$('#beratzade-menu-title'), null, 'Main menu must not show the slogan hero');
   assert.equal(await page.$('.beratzade-choice-count'), null, 'Main menu must not show product counts');
-  assert.ok(
-    (await page.$$eval('.beratzade-choice-card', cards => cards.every(card => {
-      const rect = card.getBoundingClientRect();
-      return rect.width >= window.innerWidth - 40;
-    }))),
-    'Phone menu cards must use the available width',
-  );
+  for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
+    await page.setViewport({ width, height: 844 });
+    const layout = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      cards: [...document.querySelectorAll('.beratzade-choice-card')].map(card => card.getBoundingClientRect().toJSON()),
+    }));
+    assert.ok(layout.scrollWidth <= width, `Menu must not overflow at ${width}px`);
+    assert.equal(layout.cards.length, 2);
+    if (width <= 699) {
+      assert.ok(layout.cards.every(card => card.width >= width - 40), `Phone menu cards must use the available width at ${width}px`);
+      assert.ok(layout.cards[1].top > layout.cards[0].top, `Phone menu cards must stack at ${width}px`);
+    } else {
+      assert.equal(layout.cards[1].top, layout.cards[0].top, `Desktop menu cards must share a row at ${width}px`);
+    }
+  }
+  await page.setViewport({ width: 390, height: 844 });
   assert.deepEqual(
     await page.$$eval('.beratzade-choice-card', cards => cards.map(card => card.dataset.section)),
     ['kahvalti', 'kebap-sulu-yemekler'],
@@ -124,12 +170,26 @@ try {
   assert.equal(await page.$('.beratzade-group-card'), null, 'Empty catalog must not show category groups');
   assert.equal(await page.$('.public-menu-product'), null, 'Empty catalog must not show product cards');
 
+  const homepageNavigation = page.goto(`${base}/beratzade`, { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.hero h1');
+  assert.match(await page.$eval('.nav-cta', element => element.href), /public-menu\/beratzade-kebap-kahvalti-salonu/);
+  await homepageNavigation;
+  assert.equal(landingTenantListRequests, 0, 'Beratzade homepage must resolve its known tenant directly, not fetch the full tenant list');
+  const optimizedImages = await page.evaluate(() => performance.getEntriesByType('resource')
+    .map(entry => new URL(entry.name).pathname)
+    .filter(path => path.includes('-768.webp')));
+  assert.ok(optimizedImages.includes('/menu-categories/kebaplar-ve-izgaralar-768.webp'), 'Phone homepage must choose the smaller hero image');
+
   assert.deepEqual(writes, [], 'No API write requests may be made');
   assert.deepEqual(runtimeErrors, [], 'Browser must have no runtime errors');
   console.log(JSON.stringify({
     result: 'passed',
     data: 'synthetic browser-only fixture; not an API integration test',
     viewport: '390x844',
+    responsiveWidths: [320, 375, 390, 430, 768, 1024, 1440],
+    delayedApiStartup: 'static menu choices shown without stale product prices',
+    homepageTenantLookup: 'direct slug; no public tenant-list request',
+    mobileHeroVariant: optimizedImages.includes('/menu-categories/kebaplar-ve-izgaralar-768.webp'),
     entryCards: 2,
     breakfastGroups: 7,
     grillGroups: 9,

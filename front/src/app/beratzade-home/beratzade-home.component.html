@@ -25,7 +25,7 @@
         <div class="hero-actions"><a class="button button-primary" [href]="menuPath()">{{ 'RESTAURANT_SITE.VIEW_MENU' | translate }} <span aria-hidden="true">↗</span></a>@if (tenant()?.phone) { <a class="call-link" [href]="'tel:' + tenant()?.phone">{{ 'RESTAURANT_SITE.CALL' | translate }} <span aria-hidden="true">→</span></a> }</div>
         <div class="hero-signature" aria-hidden="true"><span></span><p>BERATZADE<br /><small>KEBAP · IZGARA · KAHVALTI</small></p></div>
       </div>
-      <figure class="hero-visual"><img class="editorial-image" [src]="heroImage()" alt="" fetchpriority="high" decoding="async" (error)="heroImageBroken.set(true)" /><figcaption><span>BERATZADE</span><span>KEBAP & IZGARA <b aria-hidden="true">↗</b></span></figcaption></figure>
+      <figure class="hero-visual">@if (!tenant()?.header_background_filename || heroImageBroken()) { <picture><source media="(max-width: 699px)" srcset="/menu-categories/kebaplar-ve-izgaralar-768.webp" sizes="100vw" /><img class="editorial-image" [src]="heroImage()" alt="" fetchpriority="high" decoding="async" (error)="heroImageBroken.set(true)" /></picture> } @else { <img class="editorial-image" [src]="heroImage()" alt="" fetchpriority="high" decoding="async" (error)="heroImageBroken.set(true)" /> }<figcaption><span>BERATZADE</span><span>KEBAP & IZGARA <b aria-hidden="true">↗</b></span></figcaption></figure>
     </section>
     <div class="restaurant-ribbon"><span>KEBAP <i aria-hidden="true">✳</i> IZGARA <i aria-hidden="true">✳</i> KAHVALTI</span>@if (tenant()?.address) { <a href="#iletisim" (click)="scrollTo('iletisim', $event)">{{ tenant()?.address }} <span aria-hidden="true">↗</span></a> }</div>
     <section class="menu-section section-wrap" id="menu-kategorileri">
@@ -53,7 +53,7 @@
       }
     </section>
     <section class="about-section section-wrap" id="hakkimizda">
-      <div class="about-visual"><img src="/menu-categories/kahvalti.webp" alt="" loading="lazy" decoding="async" /><span aria-hidden="true">B.</span></div>
+      <div class="about-visual"><img src="/menu-categories/kahvalti.webp" srcset="/menu-categories/kahvalti-768.webp 768w, /menu-categories/kahvalti.webp 1366w" sizes="(max-width: 600px) 100vw, 40vw" alt="" loading="lazy" decoding="async" /><span aria-hidden="true">B.</span></div>
       <div class="about-copy"><p class="eyebrow">{{ 'RESTAURANT_SITE.ABOUT_LABEL' | translate }}</p><h2>{{ 'RESTAURANT_SITE.ABOUT_TITLE' | translate }}</h2><p>{{ tenant()?.description || ('RESTAURANT_SITE.ABOUT_DESCRIPTION' | translate) }}</p><a class="button button-primary" [href]="menuPath()">{{ 'RESTAURANT_SITE.VIEW_MENU' | translate }} <span aria-hidden="true">↗</span></a></div>
     </section>
     <section class="contact-section" id="iletisim"><div class="section-wrap contact-inner">

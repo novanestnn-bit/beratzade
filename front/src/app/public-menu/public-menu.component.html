@@ -33,11 +33,28 @@
     />
   }
   @if (loading()) {
-    <div class="public-menu-shell">
-      <div class="loading-screen">
-        <p>{{ 'PUBLIC_MENU.LOADING' | translate }}</p>
+    @if (isBeratzadeMenuOnly()) {
+      <main class="book-content public-menu-content beratzade-startup" data-testid="beratzade-startup-menu">
+        <section class="beratzade-main-choices" [attr.aria-label]="'MENU_EXPERIENCE.MENU_SECTIONS' | translate">
+          @for (section of beratzadeSections; track section.id) {
+            <button type="button" class="beratzade-choice-card" (click)="openBeratzadeSection(section)" [attr.data-section]="section.id">
+              <img [src]="section.image" [srcset]="section.imageMobile + ' 768w, ' + section.image + ' 1366w'" sizes="(max-width: 699px) 36vw, 40vw" [alt]="section.imageAlt" [attr.fetchpriority]="$first ? 'high' : null" [attr.loading]="$first ? 'eager' : 'lazy'" decoding="async" />
+              <span class="beratzade-choice-copy">
+                <strong>{{ section.labelKey | translate }}</strong>
+                <span>{{ 'MENU_EXPERIENCE.VIEW_MENU' | translate }}</span>
+              </span>
+            </button>
+          }
+        </section>
+        <p class="beratzade-startup-note" role="status">{{ 'PUBLIC_MENU.LOADING' | translate }}</p>
+      </main>
+    } @else {
+      <div class="public-menu-shell">
+        <div class="loading-screen">
+          <p>{{ 'PUBLIC_MENU.LOADING' | translate }}</p>
+        </div>
       </div>
-    </div>
+    }
   } @else if (errorKind()) {
     <div class="public-menu-shell">
       <main class="book-content">
@@ -250,7 +267,7 @@
         <section class="beratzade-main-choices" [attr.aria-label]="'MENU_EXPERIENCE.MENU_SECTIONS' | translate" data-testid="beratzade-main-choices">
           @for (section of beratzadeSections; track section.id) {
             <button type="button" class="beratzade-choice-card" (click)="openBeratzadeSection(section)" [attr.data-section]="section.id">
-              <img [src]="section.image" [alt]="section.imageAlt" [attr.fetchpriority]="$first ? 'high' : null" [attr.loading]="$first ? 'eager' : 'lazy'" decoding="async" />
+              <img [src]="section.image" [srcset]="section.imageMobile + ' 768w, ' + section.image + ' 1366w'" sizes="(max-width: 699px) 36vw, 40vw" [alt]="section.imageAlt" [attr.fetchpriority]="$first ? 'high' : null" [attr.loading]="$first ? 'eager' : 'lazy'" decoding="async" />
               <span class="beratzade-choice-shade"></span>
               <span class="beratzade-choice-copy">
               <strong>{{ section.labelKey | translate }}</strong>

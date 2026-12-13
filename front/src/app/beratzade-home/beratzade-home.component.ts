@@ -42,7 +42,7 @@ export class BeratzadeHomeComponent implements OnInit {
     title: this.categoryLabel(category),
     products: categoryProducts(category).filter(product => product.available).slice(0, 4),
   })).filter(section => section.products.length > 0));
-  menuPath = computed(() => this.tenant() ? `/public-menu/${this.tenant()?.public_slug || this.tenant()?.id}?lang=tr` : '#menu-kategorileri');
+  menuPath = computed(() => `/public-menu/${this.tenant()?.public_slug || 'beratzade-kebap-kahvalti-salonu'}?lang=tr`);
   logoUrl = computed(() => this.api.getTenantLogoUrl(this.tenant()?.logo_filename, this.tenant()?.id));
 
   ngOnInit(): void {
@@ -51,21 +51,10 @@ export class BeratzadeHomeComponent implements OnInit {
   }
 
   private loadRestaurant(): void {
-    this.api.getPublicTenants().subscribe({
-      next: (tenants) => {
-        const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('tr-TR');
-        const target = tenants.find((tenant) => {
-          const name = normalize(tenant.name.replace(/&/g, ' ve ').replace(/\s+/g, ' ').trim());
-          const slug = normalize(tenant.public_slug ?? '');
-          return name === 'beratzade kebap ve kahvalti salonu' || name === 'beratzade kebap kahvalti salonu' || slug.startsWith('beratzade-');
-        });
-        if (!target) {
-          this.failed.set(true);
-          this.loading.set(false);
-          return;
-        }
-        this.tenant.set(target);
-        this.api.getPublicTenantMenu(target.id, 'tr').subscribe({
+    this.api.getPublicTenant('beratzade-kebap-kahvalti-salonu').subscribe({
+      next: (tenant) => {
+        this.tenant.set(tenant);
+        this.api.getPublicTenantMenu(tenant.id, 'tr').subscribe({
           next: (menu) => {
             this.menu.set(menu);
             this.loading.set(false);

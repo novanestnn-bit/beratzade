@@ -16,6 +16,7 @@ export interface BeratzadeMenuSection {
   labelKey: string;
   descriptionKey: string;
   image: string;
+  imageMobile: string;
   imageAlt: string;
   groups: BeratzadeMenuGroup[];
 }
@@ -27,6 +28,7 @@ export const BERATZADE_MENU_SECTIONS: BeratzadeMenuSection[] = [
     labelKey: 'MENU_EXPERIENCE.SECTION_BREAKFAST',
     descriptionKey: 'MENU_EXPERIENCE.SECTION_BREAKFAST_DESCRIPTION',
     image: '/menu-categories/kahvalti.webp',
+    imageMobile: '/menu-categories/kahvalti-768.webp',
     imageAlt: 'Serpme kahvaltı sofrası',
     groups: [
       { id: 'serpme-kahvalti', label: 'Serpme Kahvaltı', labelKey: '', image: '/menu-images/beratzade/serpme-kahvalt.png' },
@@ -44,6 +46,7 @@ export const BERATZADE_MENU_SECTIONS: BeratzadeMenuSection[] = [
     labelKey: 'MENU_EXPERIENCE.SECTION_GRILL',
     descriptionKey: 'MENU_EXPERIENCE.SECTION_GRILL_DESCRIPTION',
     image: '/menu-categories/kebaplar-ve-izgaralar.webp',
+    imageMobile: '/menu-categories/kebaplar-ve-izgaralar-768.webp',
     imageAlt: 'Izgara kebap çeşitleri',
     groups: [
       { id: 'corba-cesitleri', label: 'Çorba Çeşitleri', labelKey: '', image: '/menu-images/beratzade/gunun-corbalari.webp' },
