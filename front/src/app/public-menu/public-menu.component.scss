@@ -51,20 +51,20 @@
 .public-menu-detail-copy > p { margin: .8rem 0 0; color: var(--color-text-muted); line-height: 1.65; overflow-wrap: anywhere; white-space: pre-line; }
 .public-menu-detail-price { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1.3rem; padding-top: 1rem; border-top: 1px solid var(--color-border); }
 .public-menu-detail-price strong { color: var(--color-primary); font: 700 1.4rem/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
-.public-menu-page.is-beratzade { --color-bg: #f5f5f7; --color-primary: #0071e3; --color-surface: #fff; --color-text: #1d1d1f; --color-text-muted: #6e6e73; --color-border: #d2d2d7; min-height: 100vh; background: #f5f5f7; color: #1d1d1f; font-family: system-ui, sans-serif; }
-.beratzade-menu-header { position: sticky; top: 0; z-index: 45; display: flex; align-items: center; justify-content: space-between; min-height: 5.1rem; padding: .9rem max(1.5rem, calc((100vw - 73rem) / 2)); border-top: 0; border-bottom: 1px solid #d2d2d7; background: #fff; color: #1d1d1f; box-shadow: 0 1px 8px rgb(0 0 0 / 4%); }
+.public-menu-page.is-beratzade { --brand-primary: #702b32; --brand-background: #f7f2e8; --brand-accent: #b89a60; --brand-text: #25211e; --brand-card: #fff; --color-bg: var(--brand-background); --color-primary: var(--brand-primary); --color-surface: var(--brand-card); --color-text: var(--brand-text); --color-text-muted: #70675d; --color-border: #e5ddcf; min-height: 100vh; background: var(--brand-background); color: var(--brand-text); font-family: system-ui, sans-serif; }
+.beratzade-menu-header { position: sticky; top: 0; z-index: 45; display: flex; align-items: center; justify-content: space-between; min-height: 5.1rem; padding: .9rem max(1.5rem, calc((100vw - 73rem) / 2)); border-top: 0; border-bottom: 1px solid #e5ddcf; background: #fff; color: #25211e; box-shadow: 0 1px 8px rgb(0 0 0 / 4%); }
 .beratzade-menu-brand { display: flex; align-items: center; gap: .7rem; min-width: 0; color: inherit; text-decoration: none; }
-.beratzade-menu-logo { width: 3.1rem; height: 3.1rem; flex: 0 0 auto; padding: .2rem; border-radius: 50%; background: #f5f5f7; object-fit: contain; }
+.beratzade-menu-logo { width: 3.1rem; height: 3.1rem; flex: 0 0 auto; padding: .2rem; border-radius: 50%; background: #f7f2e8; object-fit: contain; }
 .beratzade-menu-brand-copy { display: grid; gap: .3rem; min-width: 0; }
 .beratzade-menu-brand-copy strong { font: 500 1.55rem/1.15 Georgia, serif; letter-spacing: .13em; }
 .beratzade-menu-brand-copy small { color: #6e6e73; font-size: .65rem; letter-spacing: .14em; }
 .beratzade-menu-brand-copy small i { display: inline-block; width: .2rem; height: .2rem; margin: 0 .2rem .1rem; border-radius: 50%; background: currentColor; }
 .beratzade-menu-language { flex: 0 0 auto; margin-left: .5rem; }
-:host ::ng-deep .beratzade-menu-language .language-icon-btn { color: #1d1d1f; min-width: 2.75rem; min-height: 2.75rem; border-color: #d2d2d7; }
-:host ::ng-deep .beratzade-menu-language .language-icon-btn:hover { background: #f5f5f7; color: #1d1d1f; }
-:host ::ng-deep .beratzade-menu-language .language-icon-btn:focus-visible { outline: 2px solid #0071e3; outline-offset: 3px; }
+:host ::ng-deep .beratzade-menu-language .language-icon-btn { color: #25211e; min-width: 2.75rem; min-height: 2.75rem; border-color: #e5ddcf; }
+:host ::ng-deep .beratzade-menu-language .language-icon-btn:hover { background: #f7f2e8; color: #25211e; }
+:host ::ng-deep .beratzade-menu-language .language-icon-btn:focus-visible { outline: 2px solid #b89a60; outline-offset: 3px; }
 :host ::ng-deep .beratzade-menu-language .language-menu { right: 0; left: auto; }
-.beratzade-menu-intro { position: relative; border-bottom: 1px solid #e5e5ea; background: #fff; }
+.beratzade-menu-intro { position: relative; border-bottom: 1px solid #e5ddcf; background: #fff; }
 .beratzade-menu-intro-inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; max-width: 76rem; margin-inline: auto; padding: 2.4rem 1.5rem 2.5rem; }
 .beratzade-menu-intro-copy { min-width: 0; }
 .beratzade-menu-eyebrow { margin: 0 0 .8rem; color: #6c5142; font: 600 .72rem/1.5 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
@@ -147,85 +147,90 @@
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
 
-/* Bright, quiet Beratzade menu palette. */
+/* Shared Beratzade brand tokens for the public menu. */
 .public-menu-page.is-beratzade {
-  --color-bg: #f5f5f7;
-  --color-primary: #0071e3;
-  --color-text: #1d1d1f;
-  --color-text-muted: #6e6e73;
-  --color-surface: #fff;
-  --color-border: #d2d2d7;
-  color: #1d1d1f;
-  background: #f5f5f7;
+  --brand-primary: #702b32;
+  --brand-background: #f7f2e8;
+  --brand-accent: #b89a60;
+  --brand-text: #25211e;
+  --brand-card: #fff;
+  --color-bg: var(--brand-background);
+  --color-primary: var(--brand-primary);
+  --color-text: var(--brand-text);
+  --color-text-muted: #70675d;
+  --color-surface: var(--brand-card);
+  --color-border: #e5ddcf;
+  color: var(--brand-text);
+  background: var(--brand-background);
 }
-.is-beratzade .beratzade-menu-header { border-bottom-color: #d2d2d7; background: #fff; color: #1d1d1f; }
-.is-beratzade .beratzade-menu-logo { background: #f5f5f7; }
-.is-beratzade .beratzade-menu-monogram { border-color: #d2d2d7; color: #0071e3; }
-.is-beratzade .beratzade-menu-brand-copy strong { color: #1d1d1f; }
-.is-beratzade .beratzade-menu-brand-copy small { color: #6e6e73; }
-.is-beratzade .beratzade-menu-intro { border-bottom-color: #e5e5ea; background: #fff; }
-.is-beratzade .beratzade-menu-intro h1 { color: #1d1d1f; }
-.is-beratzade .beratzade-menu-eyebrow { color: #6e6e73; }
-.is-beratzade .beratzade-menu-description, .is-beratzade .beratzade-menu-meta { color: #6e6e73; }
-.is-beratzade .beratzade-menu-meta i { background: #0071e3; }
-.is-beratzade .beratzade-menu-home-link { display: inline-flex; align-items: center; margin-top: .85rem; min-height: 40px; padding: .35rem .75rem; border: 1px solid #d2d2d7; border-radius: 999px; background: #f5f5f7; color: #0071e3; font: 500 .75rem/1.4 system-ui, sans-serif; text-decoration: none; cursor: pointer; }
-.is-beratzade .menu-editorial { border: 1px solid #e5e5ea; background: #e5e5ea; }
-.is-beratzade .beratzade-menu-tools { border-bottom-color: #e5e5ea; background: #f5f5f7f5; }
-.is-beratzade .beratzade-menu-tools .public-menu-search input { border-color: #d2d2d7; background: #fff; color: #1d1d1f; }
-.is-beratzade .menu-quick-categories a, .is-beratzade .menu-quick-categories button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: .65rem; min-height: 44px; padding: .55rem 1rem; border: 1px solid #d2d2d7; border-radius: 999px; background: #fff; color: #1d1d1f; text-decoration: none; font: 500 .76rem/1.4 system-ui, sans-serif; cursor: pointer; }
-.is-beratzade .menu-quick-categories a.is-active, .is-beratzade .menu-quick-categories button.is-active { border-color: #0071e3; background: #0071e3; color: #fff; }
-.is-beratzade .beratzade-category-index h2 { color: #6e6e73; }
-.is-beratzade .beratzade-category-card { border-color: #e5e5ea; background: #fff; color: #1d1d1f; }
-.is-beratzade .beratzade-category-title { color: #1d1d1f; }
-.is-beratzade .public-menu-product { border: 1px solid #e5e5ea; border-radius: 12px; background: #fff; color: #1d1d1f; box-shadow: 0 2px 10px rgb(0 0 0 / 4%); }
-.is-beratzade .public-menu-product-image-wrap { background: #f5f5f7; }
-.is-beratzade .public-menu-product-name { color: #1d1d1f; }
-.is-beratzade .public-menu-product-price { color: #0071e3; }
-.is-beratzade .public-menu-product-desc, .is-beratzade .menu-product-detail-hint { color: #6e6e73; }
-.is-beratzade .menu-product-detail-hint > span { color: #0071e3; }
-.is-beratzade .public-menu-category-toggle { color: #1d1d1f; }
-.is-beratzade .public-menu-category-count { background: #f5f5f7; color: #6e6e73; }
+.is-beratzade .beratzade-menu-header { border-bottom-color: #e5ddcf; background: #fff; color: #25211e; }
+.is-beratzade .beratzade-menu-logo { background: #f7f2e8; }
+.is-beratzade .beratzade-menu-monogram { border-color: #b89a60; color: #702b32; }
+.is-beratzade .beratzade-menu-brand-copy strong { color: #25211e; }
+.is-beratzade .beratzade-menu-brand-copy small { color: #70675d; }
+.is-beratzade .beratzade-menu-intro { border-bottom-color: #e5ddcf; background: #fff; }
+.is-beratzade .beratzade-menu-intro h1 { color: #25211e; }
+.is-beratzade .beratzade-menu-eyebrow { color: #70675d; }
+.is-beratzade .beratzade-menu-description, .is-beratzade .beratzade-menu-meta { color: #70675d; }
+.is-beratzade .beratzade-menu-meta i { background: #b89a60; }
+.is-beratzade .beratzade-menu-home-link { display: inline-flex; align-items: center; margin-top: .85rem; min-height: 40px; padding: .35rem .75rem; border: 1px solid #e5ddcf; border-radius: 999px; background: #fff; color: #702b32; font: 500 .75rem/1.4 system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.is-beratzade .menu-editorial { border: 1px solid #e5ddcf; background: #e5ddcf; }
+.is-beratzade .beratzade-menu-tools { border-bottom-color: #e5ddcf; background: #f7f2e8f5; }
+.is-beratzade .beratzade-menu-tools .public-menu-search input { border-color: #e5ddcf; background: #fff; color: #25211e; }
+.is-beratzade .menu-quick-categories a, .is-beratzade .menu-quick-categories button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: .65rem; min-height: 44px; padding: .55rem 1rem; border: 1px solid #e5ddcf; border-radius: 999px; background: #fff; color: #25211e; text-decoration: none; font: 500 .76rem/1.4 system-ui, sans-serif; cursor: pointer; }
+.is-beratzade .menu-quick-categories a.is-active, .is-beratzade .menu-quick-categories button.is-active { border-color: #702b32; background: #702b32; color: #fff; }
+.is-beratzade .beratzade-category-index h2 { color: #70675d; }
+.is-beratzade .beratzade-category-card { border-color: #e5ddcf; background: #fff; color: #25211e; }
+.is-beratzade .beratzade-category-title { color: #25211e; }
+.is-beratzade .public-menu-product { border: 1px solid #e5ddcf; border-radius: 12px; background: #fff; color: #25211e; box-shadow: 0 2px 10px rgb(52 38 23 / 4%); }
+.is-beratzade .public-menu-product-image-wrap { background: #f7f2e8; }
+.is-beratzade .public-menu-product-name { color: #25211e; }
+.is-beratzade .public-menu-product-price { color: #702b32; }
+.is-beratzade .public-menu-product-desc, .is-beratzade .menu-product-detail-hint { color: #70675d; }
+.is-beratzade .menu-product-detail-hint > span { color: #702b32; }
+.is-beratzade .public-menu-category-toggle { color: #25211e; }
+.is-beratzade .public-menu-category-count { background: #f7f2e8; color: #70675d; }
 .is-beratzade .public-menu-category-description { color: var(--color-text-muted); }
-.is-beratzade .menu-result-count { color: #6e6e73; }
-.is-beratzade .menu-connection-note { border-color: #d2d2d7; background: #fff8e7; color: #6e5425; }
-.is-beratzade .menu-connection-note button { border-color: #d2d2d7; background: #fff; color: #1d1d1f; }
-.is-beratzade .public-menu-no-results h2 { color: #1d1d1f; }
-.is-beratzade .menu-retry, .is-beratzade .menu-detail-done { border-color: #0071e3; background: #0071e3; color: #fff; }
-.is-beratzade .public-menu-contact-footer { border: 1px solid #e5e5ea; background: #fff; }
-.is-beratzade .public-menu-contact-title, .is-beratzade .public-menu-contact-footer .contact-link { color: #0071e3; }
+.is-beratzade .menu-result-count { color: #70675d; }
+.is-beratzade .menu-connection-note { border-color: #d9c8a3; background: #fffaf0; color: #604c2a; }
+.is-beratzade .menu-connection-note button { border-color: #b89a60; background: #fff; color: #25211e; }
+.is-beratzade .public-menu-no-results h2 { color: #25211e; }
+.is-beratzade .menu-retry, .is-beratzade .menu-detail-done { border-color: #702b32; background: #702b32; color: #fff; }
+.is-beratzade .public-menu-contact-footer { border: 1px solid #e5ddcf; background: #fff; }
+.is-beratzade .public-menu-contact-title, .is-beratzade .public-menu-contact-footer .contact-link { color: #702b32; }
 .is-beratzade .public-menu-contact-footer .restaurant-location { color: #6e6e73; }
 
 .beratzade-main-choices, .beratzade-group-index { width: min(100%, 72rem); margin: 0 auto; }
-.beratzade-toast-note { padding: .85rem 1rem; margin: 0 0 1rem; border: 1px solid #d2d2d7; border-radius: 9px; background: #fff; color: #1d1d1f; font-size: .82rem; line-height: 1.5; }
+.beratzade-toast-note { padding: .85rem 1rem; margin: 0 0 1rem; border: 1px solid #e5ddcf; border-radius: 9px; background: #fff; color: #25211e; font-size: .82rem; line-height: 1.5; }
 .beratzade-main-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.8rem, 2.3vw, 1.5rem); padding: 1.5rem 0 2.5rem; }
-.beratzade-choice-card { position: relative; display: block; aspect-ratio: 1.3 / 1; min-width: 0; padding: 0; overflow: hidden; border: 1px solid #e5e5ea; border-radius: 18px; background: #fff; color: #1d1d1f; text-align: left; cursor: pointer; box-shadow: 0 3px 14px rgb(0 0 0 / 5%); isolation: isolate; transition: transform .2s ease, box-shadow .2s ease; }
+.beratzade-choice-card { position: relative; display: block; aspect-ratio: 1.3 / 1; min-width: 0; padding: 0; overflow: hidden; border: 1px solid #e5ddcf; border-radius: 18px; background: #fff; color: #25211e; text-align: left; cursor: pointer; box-shadow: 0 3px 14px rgb(52 38 23 / 6%); isolation: isolate; transition: transform .2s ease, box-shadow .2s ease; }
 .beratzade-choice-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgb(0 0 0 / 8%); }
 .beratzade-choice-card img { position: absolute; inset: 0 0 auto; z-index: 0; width: 100%; height: 60%; object-fit: cover; transition: transform .35s ease; }
 .beratzade-choice-card:hover img { transform: scale(1.025); }
-.beratzade-choice-card:focus-visible, .beratzade-group-card:focus-visible { outline: 3px solid #0071e3; outline-offset: 4px; }
+.beratzade-choice-card:focus-visible, .beratzade-group-card:focus-visible { outline: 3px solid #b89a60; outline-offset: 4px; }
 .beratzade-choice-shade { display: none; }
 .beratzade-choice-copy { position: absolute; inset: auto 1.25rem 1rem; z-index: 2; display: grid; gap: .45rem; }
-.beratzade-choice-copy strong { max-width: 20ch; color: #1d1d1f; font: 600 clamp(1.15rem, 2vw, 1.6rem)/1.2 system-ui, sans-serif; letter-spacing: -.02em; }
-.beratzade-choice-copy > span { display: inline-flex; align-items: center; gap: .45rem; color: #0071e3; font: 500 .82rem/1.4 system-ui, sans-serif; }
+.beratzade-choice-copy strong { max-width: 20ch; color: #25211e; font: 600 clamp(1.15rem, 2vw, 1.6rem)/1.2 system-ui, sans-serif; letter-spacing: -.02em; }
+.beratzade-choice-copy > span { display: inline-flex; align-items: center; gap: .45rem; color: #702b32; font: 600 .82rem/1.4 system-ui, sans-serif; }
 .beratzade-choice-copy i { font-size: 1rem; font-style: normal; }
 .beratzade-choice-count { position: absolute; top: .85rem; right: .85rem; z-index: 2; padding: .4rem .65rem; border: 1px solid #ffffffaa; border-radius: 999px; background: #ffffffeb; color: #1d1d1f; font-size: .68rem; box-shadow: 0 2px 8px rgb(0 0 0 / 8%); backdrop-filter: blur(8px); }
 .beratzade-group-index { padding: .5rem 0 2.5rem; }
-.beratzade-group-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0 0 1rem; color: #1d1d1f; font: 600 .78rem/1.4 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.beratzade-group-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0 0 1rem; color: #25211e; font: 600 .78rem/1.4 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
 .beratzade-group-heading small { color: #6e6e73; font-size: .68rem; font-weight: 400; letter-spacing: .04em; text-transform: none; }
 .beratzade-group-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
-.beratzade-group-card { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr) 1.5rem; align-items: center; gap: .85rem; min-height: 6rem; padding: .65rem; border: 1px solid #e5e5ea; border-radius: 12px; background: #fff; color: #1d1d1f; text-align: left; cursor: pointer; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
-.beratzade-group-card:hover { transform: translateY(-2px); border-color: #b8d7f7; box-shadow: 0 6px 18px rgb(0 0 0 / 6%); }
-.beratzade-group-image { width: 5.2rem; height: 4.6rem; overflow: hidden; border-radius: 8px; background: #f5f5f7; }
+.beratzade-group-card { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr) 1.5rem; align-items: center; gap: .85rem; min-height: 6rem; padding: .65rem; border: 1px solid #e5ddcf; border-radius: 12px; background: #fff; color: #25211e; text-align: left; cursor: pointer; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.beratzade-group-card:hover { transform: translateY(-2px); border-color: #b89a60; box-shadow: 0 6px 18px rgb(52 38 23 / 7%); }
+.beratzade-group-image { width: 5.2rem; height: 4.6rem; overflow: hidden; border-radius: 8px; background: #f7f2e8; }
 .beratzade-group-image img { width: 100%; height: 100%; object-fit: cover; }
 .beratzade-group-copy { display: grid; gap: .35rem; min-width: 0; }
-.beratzade-group-copy strong { color: #1d1d1f; font: 500 .95rem/1.25 Georgia, serif; }
+.beratzade-group-copy strong { color: #25211e; font: 500 .95rem/1.25 Georgia, serif; }
 .beratzade-group-copy small { color: #6e6e73; font-size: .67rem; }
-.beratzade-group-arrow { color: #0071e3; font-size: 1.05rem; }
-.is-beratzade .public-menu-detail { background: #fff; color: #1d1d1f; }
-.is-beratzade .public-menu-detail-copy h2 { color: #1d1d1f; }
-.is-beratzade .public-menu-detail-copy > p:not(.menu-detail-eyebrow) { color: #6e6e73; }
-.is-beratzade .public-menu-detail-price strong { color: #0071e3; }
-.is-beratzade .public-menu-detail-close { color: #1d1d1f; }
+.beratzade-group-arrow { color: #702b32; font-size: 1.05rem; }
+.is-beratzade .public-menu-detail { background: #fff; color: #25211e; }
+.is-beratzade .public-menu-detail-copy h2 { color: #25211e; }
+.is-beratzade .public-menu-detail-copy > p:not(.menu-detail-eyebrow) { color: #70675d; }
+.is-beratzade .public-menu-detail-price strong { color: #702b32; }
+.is-beratzade .public-menu-detail-close { color: #25211e; }
 
 @media (max-width: 850px) { .beratzade-group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 699px) {
@@ -251,37 +256,49 @@
 
 /* Restaurant menu: a clear catalogue first, with compact navigation on every screen. */
 .public-menu-page.is-beratzade {
+  --brand-primary: #702b32;
+  --brand-background: #f7f2e8;
+  --brand-accent: #b89a60;
+  --brand-text: #25211e;
+  --brand-card: #fff;
   --menu-header-height: 76px;
+  --color-bg: var(--brand-background);
+  --color-primary: var(--brand-primary);
+  --color-surface: var(--brand-card);
+  --color-text: var(--brand-text);
+  --color-text-muted: #70675d;
+  --color-border: #e5ddcf;
+  background: var(--brand-background);
+  color: var(--brand-text);
 }
 .beratzade-menu-header {
   box-sizing: border-box;
   min-height: var(--menu-header-height);
   padding-block: .85rem;
   border-top: 0;
-  border-bottom: 1px solid #d2d2d7;
+  border-bottom: 1px solid #e5ddcf;
   background: #fff;
   box-shadow: none;
 }
 .beratzade-menu-monogram {
-  display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 auto;
-  border: 1px solid #d2d2d7; border-radius: 50%; outline: 1px solid #d2d2d766;
-  outline-offset: -5px; color: #0071e3; font: 29px Georgia, serif;
+  display: block; width: 42px; height: 42px; flex: 0 0 auto;
+  border: 1px solid #b89a60; border-radius: 50%; background: #f7f2e8; object-fit: contain;
 }
 .beratzade-menu-brand-copy strong { font-size: 1.25rem; letter-spacing: .12em; }
 .beratzade-menu-brand-copy small { font-size: .55rem; letter-spacing: .14em; }
-.beratzade-menu-intro { background: #f1ecdf; border-bottom-color: #e3dccd; }
+.beratzade-menu-intro { background: #f7f2e8; border-bottom-color: #e5ddcf; }
 .beratzade-menu-intro-inner {
   box-sizing: border-box; max-width: 76rem; min-height: 285px;
   padding: 2.25rem 1.5rem; gap: 3rem;
 }
 .beratzade-menu-intro-copy { max-width: 630px; }
-.beratzade-menu-eyebrow { display: flex; align-items: center; gap: .8rem; color: #983c2c; font-size: .62rem; letter-spacing: .19em; }
+.beratzade-menu-eyebrow { display: flex; align-items: center; gap: .8rem; color: #702b32; font-size: .62rem; letter-spacing: .19em; }
 .beratzade-menu-eyebrow span { font-size: 1rem; }
 .beratzade-menu-intro h1 { max-width: 620px; font-size: clamp(2.4rem, 4.5vw, 4.1rem); letter-spacing: -.055em; }
 .beratzade-menu-description { max-width: 380px; margin: 1rem 0 0; color: #746c60; font-size: .85rem; line-height: 1.8; }
 .beratzade-menu-meta { display: flex; gap: .8rem; align-items: center; margin-top: 1rem; color: #746c60; font-size: .69rem; }
 .beratzade-menu-meta i { width: 3px; height: 3px; border-radius: 50%; background: #bbaa8c; }
-.beratzade-menu-home-link { margin-top: .85rem; min-height: 32px; color: #983c2c; font-size: .7rem; }
+.beratzade-menu-home-link { margin-top: .85rem; min-height: 32px; color: #702b32; font-size: .7rem; }
 .menu-editorial {
   position: relative; width: 340px; height: 220px; flex: 0 0 34%; margin: 0;
   overflow: hidden; border-radius: 100px 8px 8px 8px; background: #63492d;
@@ -295,19 +312,19 @@
   position: sticky; top: var(--menu-header-height); z-index: 35;
   display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch;
   gap: .85rem; margin: 0 -1px 1.5rem; padding: 1.25rem 1px .8rem;
-  border-bottom: 1px solid #e4ddcf; background: #fbf8f2f5; backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e5ddcf; background: #f7f2e8f5; backdrop-filter: blur(12px);
 }
 .beratzade-menu-tools .public-menu-search { width: min(100%, 36rem); }
-.beratzade-menu-tools .public-menu-search input { min-height: 50px; border-radius: 9px; border-color: #ddd5c6; background: #fffdf8; font-size: .85rem; box-shadow: 0 3px 12px #30261604; }
+.beratzade-menu-tools .public-menu-search input { min-height: 50px; border-radius: 9px; border-color: #e5ddcf; background: #fff; font-size: .85rem; box-shadow: 0 3px 12px #30261608; }
 .menu-quick-categories { display: flex; gap: .5rem; overflow-x: auto; padding: 3px 3px 6px; margin: 0; scrollbar-width: none; scroll-padding-inline: 3px; overscroll-behavior-inline: contain; }
 .menu-quick-categories::-webkit-scrollbar { display: none; }
 @media (min-width: 700px) {
   .menu-quick-categories { flex-wrap: wrap; overflow: visible; }
 }
 .menu-quick-categories a { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: .65rem; min-height: 44px; padding: .55rem 1rem; border: 1px solid #e4ddcf; border-radius: 7px; background: #fffdf8; color: #595144; text-decoration: none; font-size: .76rem; font-weight: 500; }
-.menu-quick-categories a.is-active { color: #fffdf8; border-color: #983c2c; background: #983c2c; }
+.menu-quick-categories a.is-active { color: #fff; border-color: #702b32; background: #702b32; }
 .menu-quick-categories a small { font-size: .65rem; opacity: .8; }
-.menu-quick-categories a:focus-visible, .menu-retry:focus-visible, .menu-detail-done:focus-visible { outline: 3px solid #983c2c; outline-offset: 3px; }
+.menu-quick-categories a:focus-visible, .menu-retry:focus-visible, .menu-detail-done:focus-visible { outline: 3px solid #b89a60; outline-offset: 3px; }
 .beratzade-category-index { margin-bottom: 2.5rem; }
 .beratzade-category-index h2 { margin-bottom: 1rem; font: 600 .7rem/1.4 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .13em; color: #746c60; }
 .beratzade-category-grid { display: flex; gap: .85rem; overflow-x: auto; padding: 3px 3px 10px; margin: -3px -3px 0; scrollbar-width: thin; }
@@ -315,7 +332,7 @@
 .beratzade-category-copy { grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .5rem; padding: .2rem 0; }
 .beratzade-category-title { font: 500 1rem/1.3 Georgia, serif; }
 .beratzade-category-copy small { grid-column: 1; font-size: .65rem; }
-.beratzade-category-arrow { grid-column: 2; grid-row: 1 / 3; width: 24px; height: 24px; border: 0; font-size: 1rem; color: #983c2c; }
+.beratzade-category-arrow { grid-column: 2; grid-row: 1 / 3; width: 24px; height: 24px; border: 0; font-size: 1rem; color: #702b32; }
 .beratzade-category-photo { width: 70px; height: 70px; border-radius: 7px; }
 .is-beratzade .public-menu-category { margin-bottom: 2.25rem; scroll-margin-top: 225px; }
 .is-beratzade .public-menu-category-toggle { padding: .25rem 0 1rem; font-size: 1.6rem; }
@@ -329,17 +346,17 @@
 .is-beratzade .public-menu-product-price { color: var(--color-primary); margin-top: .45rem; font-size: .95rem; font-variant-numeric: tabular-nums; }
 .is-beratzade .public-menu-product-desc { margin-top: .45rem; font-size: .76rem; line-height: 1.7; }
 .menu-product-detail-hint { display: flex; justify-content: space-between; gap: .5rem; max-width: 300px; margin-top: .75rem; color: #746c60; font-size: .63rem; }
-.menu-product-detail-hint>span { color: #983c2c; font-size: .9rem; line-height: 1; }
+.menu-product-detail-hint>span { color: #702b32; font-size: .9rem; line-height: 1; }
 .menu-result-count { margin: 0 0 1.5rem; color: #746c60; font-size: .78rem; }
 .menu-connection-note { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem; margin-bottom: 1rem; border: 1px solid #d6bc85; border-radius: 8px; background: #fff7df; color: #704b14; font-size: .8rem; line-height: 1.6; }
 .menu-connection-note button { flex: 0 0 auto; min-height: 44px; padding: .5rem .8rem; border: 1px solid #b49662; border-radius: 6px; background: #fffdf8; color: #704b14; cursor: pointer; }
 .menu-empty-icon { display: block; color: #a79579; font: 3rem/1 Georgia, serif; }
 .public-menu-no-results h2 { margin: 1rem 0 .5rem; font: 400 1.8rem/1.2 Georgia, serif; color: #25231f; }
 .public-menu-no-results p { max-width: 300px; margin: .75rem auto 1.5rem; font-size: .85rem; }
-.menu-retry,.menu-detail-done { display: inline-flex; align-items: center; justify-content: center; gap: 1.5rem; min-height: 46px; padding: .75rem 1.2rem; border: 1px solid #983c2c; border-radius: 7px; background: #983c2c; color: #fff; font: 600 .8rem/1.4 system-ui, sans-serif; cursor: pointer; }
+.menu-retry,.menu-detail-done { display: inline-flex; align-items: center; justify-content: center; gap: 1.5rem; min-height: 46px; padding: .75rem 1.2rem; border: 1px solid #702b32; border-radius: 7px; background: #702b32; color: #fff; font: 600 .8rem/1.4 system-ui, sans-serif; cursor: pointer; }
 .public-menu-detail { border-radius: 18px; border: 0; }
 .public-menu-detail-copy { padding: 1.75rem; }
-.menu-detail-eyebrow { margin: 0 0 .9rem !important; font-size: .6rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #983c2c !important; }
+.menu-detail-eyebrow { margin: 0 0 .9rem !important; font-size: .6rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #702b32 !important; }
 .public-menu-detail-image.no-photo { height: 7rem; }
 .menu-detail-done { width: 100%; margin-top: 1.75rem; justify-content: space-between; }
 .is-beratzade .public-menu-contact-footer { margin-top: 2.75rem; padding: 1.75rem; border-radius: 12px; border-top: 1px solid var(--color-border); background: var(--color-surface); box-shadow: none; }

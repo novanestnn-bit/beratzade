@@ -16,6 +16,7 @@ export interface BeratzadeMenuSection {
   labelKey: string;
   descriptionKey: string;
   image: string;
+  imageAlt: string;
   groups: BeratzadeMenuGroup[];
 }
 
@@ -26,14 +27,15 @@ export const BERATZADE_MENU_SECTIONS: BeratzadeMenuSection[] = [
     labelKey: 'MENU_EXPERIENCE.SECTION_BREAKFAST',
     descriptionKey: 'MENU_EXPERIENCE.SECTION_BREAKFAST_DESCRIPTION',
     image: '/menu-categories/kahvalti.webp',
+    imageAlt: 'Serpme kahvaltı sofrası',
     groups: [
-      { id: 'borek-hamur-isleri', label: 'Börekler & Hamur İşleri', labelKey: '', image: '/menu-images/beratzade/avc-boregi.png' },
-      { id: 'tost-cesitleri', label: 'Tost Çeşitleri', labelKey: '', image: '/menu-images/beratzade/kasarl-sucuklu-tost.png' },
-      { id: 'sandvic-menusu', label: 'Beratzade Sandviç Menüsü', labelKey: '', image: '/menu-images/beratzade/sandvic-tam.png' },
+      { id: 'serpme-kahvalti', label: 'Serpme Kahvaltı', labelKey: '', image: '/menu-images/beratzade/serpme-kahvalt.png' },
+      { id: 'kahvalti-tabagi', label: 'Kahvaltı Tabağı', labelKey: '', image: '/menu-images/beratzade/kahvalt-tabag.png' },
       { id: 'menemen-cesitleri', label: 'Menemen Çeşitleri', labelKey: '', image: '/menu-images/beratzade/kar-s-k-menemen.png' },
       { id: 'omlet-sahanda', label: 'Omlet & Sahanda Yumurta', labelKey: '', image: '/menu-images/beratzade/kar-s-k-omlet.png' },
-      { id: 'kahvalti-tabagi', label: 'Kahvaltı Tabağı', labelKey: '', image: '/menu-images/beratzade/kahvalt-tabag.png' },
-      { id: 'serpme-kahvalti', label: 'Serpme Kahvaltı', labelKey: '', image: '/menu-images/beratzade/serpme-kahvalt.png' },
+      { id: 'tost-cesitleri', label: 'Tost Çeşitleri', labelKey: '', image: '/menu-images/beratzade/kasarl-sucuklu-tost.png' },
+      { id: 'sandvic-menusu', label: 'Beratzade Sandviç Menüsü', labelKey: '', image: '/menu-images/beratzade/sandvic-tam.png' },
+      { id: 'borek-hamur-isleri', label: 'Börekler & Hamur İşleri', labelKey: '', image: '/menu-images/beratzade/avc-boregi.png' },
     ],
   },
   {
@@ -42,16 +44,17 @@ export const BERATZADE_MENU_SECTIONS: BeratzadeMenuSection[] = [
     labelKey: 'MENU_EXPERIENCE.SECTION_GRILL',
     descriptionKey: 'MENU_EXPERIENCE.SECTION_GRILL_DESCRIPTION',
     image: '/menu-categories/kebaplar-ve-izgaralar.webp',
+    imageAlt: 'Izgara kebap çeşitleri',
     groups: [
-      { id: 'izgara-kebap', label: 'Izgara & Kebap Çeşitleri', labelKey: '', image: '/menu-images/beratzade/geleneksel-adana-kebab-tabag.png' },
-      { id: 'pilav', label: 'Pilav', labelKey: '', image: '/menu-images/beratzade/tavuk-pilav.png' },
-      { id: 'durum-cesitleri', label: 'Dürüm Çeşitleri', labelKey: '', image: '/menu-images/beratzade/adana-durum-orjinal.png' },
-      { id: 'aperatifler-ara-sicaklar', label: 'Aperatifler & Ara Sıcaklar', labelKey: '', image: '/menu-images/beratzade/c-t-r-kroketler-ve-patates-tabag.png' },
-      { id: 'hamburger', label: 'Hamburger', labelKey: '', image: '/menu-images/beratzade/brger.png' },
+      { id: 'corba-cesitleri', label: 'Çorba Çeşitleri', labelKey: '', image: '/menu-images/beratzade/gunun-corbalari.webp' },
       { id: 'gunluk-sulu-yemekler', label: 'Günlük Sulu Yemekler', labelKey: '', image: '/menu-images/beratzade/tavuk-pirzola.png' },
+      { id: 'izgara-kebap', label: 'Izgara & Kebap Çeşitleri', labelKey: '', image: '/menu-images/beratzade/geleneksel-adana-kebab-tabag.png' },
+      { id: 'durum-cesitleri', label: 'Dürüm Çeşitleri', labelKey: '', image: '/menu-images/beratzade/adana-durum-orjinal.png' },
+      { id: 'pilav', label: 'Pilav Çeşitleri', labelKey: '', image: '/menu-images/beratzade/tavuk-pilav.png' },
+      { id: 'hamburger', label: 'Hamburger & Özel Tabaklar', labelKey: '', image: '/menu-images/beratzade/brger.png' },
+      { id: 'aperatifler-ara-sicaklar', label: 'Aperatifler & Ara Sıcaklar', labelKey: '', image: '/menu-images/beratzade/c-t-r-kroketler-ve-patates-tabag.png' },
       { id: 'tatlilar', label: 'Tatlılar', labelKey: '', image: '/menu-images/beratzade/f-st-kl-f-r-n-sutlac-close-up.png' },
       { id: 'icecek-cesitleri', label: 'İçecek Çeşitleri', labelKey: '', image: '/menu-categories/icecekler.webp' },
-      { id: 'corba-cesitleri', label: 'Çorba Çeşitleri', labelKey: '', image: '/menu-images/beratzade/gunun-corbalari.webp' },
     ],
   },
 ];

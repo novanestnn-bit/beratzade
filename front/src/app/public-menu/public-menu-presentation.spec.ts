@@ -71,6 +71,16 @@ describe('restaurant public menu presentation', () => {
     }
   });
 
+  it('places the requested signature categories at the top of their sections', () => {
+    expect(BERATZADE_MENU_SECTIONS[0].groups.map(group => group.id)).toEqual([
+      'serpme-kahvalti', 'kahvalti-tabagi', 'menemen-cesitleri', 'omlet-sahanda',
+      'tost-cesitleri', 'sandvic-menusu', 'borek-hamur-isleri',
+    ]);
+    expect(BERATZADE_MENU_SECTIONS[1].groups.slice(0, 3).map(group => group.id)).toEqual([
+      'corba-cesitleri', 'gunluk-sulu-yemekler', 'izgara-kebap',
+    ]);
+  });
+
   it('groups current products for display without changing their API values', () => {
     const toast = { ...product(1, 'product', 'Kaşarlı Tost'), category: 'Kahvaltı' };
     const grill = { ...product(2, 'tenant_product', 'Adana Kebap Servis'), category: 'Izgara & Kebap Çeşitleri' };

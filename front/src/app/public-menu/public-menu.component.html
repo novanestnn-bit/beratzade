@@ -12,7 +12,7 @@
         @if (logoUrl()) {
           <img [src]="logoUrl()!" [alt]="displayName()" class="beratzade-menu-logo" (error)="logoUrl.set(null)" />
         } @else {
-          <span class="beratzade-menu-monogram" aria-hidden="true">B</span>
+          <img src="/favicon-beratzade.svg" alt="" class="beratzade-menu-monogram" />
         }
         <span class="beratzade-menu-brand-copy">
           <strong>BERATZADE</strong>
@@ -250,11 +250,11 @@
         <section class="beratzade-main-choices" [attr.aria-label]="'MENU_EXPERIENCE.MENU_SECTIONS' | translate" data-testid="beratzade-main-choices">
           @for (section of beratzadeSections; track section.id) {
             <button type="button" class="beratzade-choice-card" (click)="openBeratzadeSection(section)" [attr.data-section]="section.id">
-              <img [src]="section.image" alt="" [attr.fetchpriority]="$first ? 'high' : null" [attr.loading]="$first ? 'eager' : 'lazy'" decoding="async" />
+              <img [src]="section.image" [alt]="section.imageAlt" [attr.fetchpriority]="$first ? 'high' : null" [attr.loading]="$first ? 'eager' : 'lazy'" decoding="async" />
               <span class="beratzade-choice-shade"></span>
               <span class="beratzade-choice-copy">
               <strong>{{ section.labelKey | translate }}</strong>
-                <span>{{ 'MENU_EXPERIENCE.VIEW_MENU' | translate }} <i aria-hidden="true">↗</i></span>
+                <span>{{ 'MENU_EXPERIENCE.VIEW_MENU' | translate }}</span>
               </span>
             </button>
           }
