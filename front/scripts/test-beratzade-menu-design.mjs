@@ -77,6 +77,15 @@ try {
   await page.goto(`${base}/public-menu/${tenant.public_slug}?lang=tr`, { waitUntil: 'networkidle2' });
   await page.waitForSelector('.beratzade-choice-card');
   assert.equal(await page.$$eval('.beratzade-choice-card', cards => cards.length), 2);
+  assert.equal(await page.$('#beratzade-menu-title'), null, 'Main menu must not show the slogan hero');
+  assert.equal(await page.$('.beratzade-choice-count'), null, 'Main menu must not show product counts');
+  assert.ok(
+    (await page.$$eval('.beratzade-choice-card', cards => cards.every(card => {
+      const rect = card.getBoundingClientRect();
+      return rect.width >= window.innerWidth - 40;
+    }))),
+    'Phone menu cards must use the available width',
+  );
   assert.deepEqual(
     await page.$$eval('.beratzade-choice-card', cards => cards.map(card => card.dataset.section)),
     ['kahvalti', 'kebap-sulu-yemekler'],

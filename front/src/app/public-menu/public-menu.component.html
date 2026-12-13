@@ -73,7 +73,7 @@
       </main>
     </div>
   } @else {
-    @if (isBeratzadeMenuOnly() && hasAnyProducts()) {
+    @if (isBeratzadeMenuOnly() && hasAnyProducts() && !isBeratzadeLanding()) {
       <section class="beratzade-menu-intro" aria-labelledby="beratzade-menu-title">
         <div class="beratzade-menu-intro-inner">
           <div class="beratzade-menu-intro-copy">
@@ -92,10 +92,6 @@
               }
             </h1>
             <p class="beratzade-menu-description">{{ (activeBeratzadeSection()?.descriptionKey || 'MENU_EXPERIENCE.DESCRIPTION') | translate }}</p>
-            <div class="beratzade-menu-meta">
-              <span>{{ 'MENU_EXPERIENCE.PRODUCT_COUNT' | translate: { count: activeBeratzadeGroup() ? beratzadeGroupProductCount(activeBeratzadeGroup()!) : activeBeratzadeSection() ? beratzadeSectionProductCount(activeBeratzadeSection()!) : totalProducts() } }}</span>
-              <i aria-hidden="true"></i><span>{{ menu()?.currency || 'TRY' }}</span>
-            </div>
             @if (isBeratzadeGroupView()) {
               @if (activeBeratzadeSection(); as section) {
                 <button type="button" class="beratzade-menu-home-link" (click)="backToBeratzadeSection()">← {{ section.labelKey | translate }}</button>
@@ -260,7 +256,6 @@
               <strong>{{ section.labelKey | translate }}</strong>
                 <span>{{ 'MENU_EXPERIENCE.VIEW_MENU' | translate }} <i aria-hidden="true">↗</i></span>
               </span>
-              <span class="beratzade-choice-count">{{ 'MENU_EXPERIENCE.PRODUCT_COUNT' | translate: { count: beratzadeSectionProductCount(section) } }}</span>
             </button>
           }
         </section>
@@ -272,7 +267,7 @@
               @for (group of section.groups; track group.id) {
                 <button type="button" class="beratzade-group-card" (click)="openBeratzadeGroup(group)" [attr.data-group]="group.id">
                   <span class="beratzade-group-image"><img [src]="group.image" alt="" loading="lazy" decoding="async" /></span>
-                  <span class="beratzade-group-copy"><strong>{{ group.labelKey ? (group.labelKey | translate) : group.label }}</strong><small>{{ 'MENU_EXPERIENCE.PRODUCT_COUNT' | translate: { count: beratzadeGroupProductCount(group) } }}</small></span>
+                  <span class="beratzade-group-copy"><strong>{{ group.labelKey ? (group.labelKey | translate) : group.label }}</strong></span>
                   <span class="beratzade-group-arrow" aria-hidden="true">↗</span>
                 </button>
               }
@@ -296,7 +291,6 @@
                 >
                   <span class="beratzade-category-copy">
                     <span class="beratzade-category-title">{{ getCategoryLabel(cat.name) }}</span>
-                    <small>{{ 'MENU_EXPERIENCE.PRODUCT_COUNT' | translate: { count: categoryProductCount(cat) } }}</small>
                     <span class="beratzade-category-arrow" aria-hidden="true">→</span>
                   </span>
                   <span class="beratzade-category-photo" [attr.data-category]="categoryRouteSlug(cat.id)">

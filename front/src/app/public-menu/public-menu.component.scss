@@ -230,14 +230,12 @@
 @media (max-width: 850px) { .beratzade-group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 699px) {
   .is-beratzade .public-menu-content { padding-top: 0; }
-  .beratzade-main-choices { padding: 1rem 0 2rem; gap: .65rem; }
-  .beratzade-choice-card { border-radius: 13px; }
-  .beratzade-choice-card img { height: 54%; }
-  .beratzade-choice-copy { inset-inline: .8rem; bottom: .9rem; gap: .4rem; }
-  .beratzade-choice-copy { inset-inline: .75rem; bottom: .7rem; }
-  .beratzade-choice-copy strong { font-size: clamp(.9rem, 4.5vw, 1.15rem); }
-  .beratzade-choice-copy > span { font-size: .72rem; }
-  .beratzade-choice-count { top: .65rem; right: .65rem; padding: .35rem .5rem; font-size: .6rem; }
+  .beratzade-main-choices { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: .75rem 0 2rem; }
+  .beratzade-choice-card { min-height: 7.5rem; aspect-ratio: auto; border-radius: 14px; }
+  .beratzade-choice-card img { inset: 0 auto 0 0; width: 36%; height: 100%; }
+  .beratzade-choice-copy { inset: 0 .8rem 0 calc(36% + .9rem); align-content: center; gap: .55rem; }
+  .beratzade-choice-copy strong { font-size: clamp(1rem, 4.5vw, 1.2rem); line-height: 1.25; }
+  .beratzade-choice-copy > span { font-size: .75rem; }
   .beratzade-group-index { padding-top: .2rem; }
   .beratzade-group-grid { gap: .55rem; }
   .beratzade-group-card { grid-template-columns: 3.8rem minmax(0, 1fr) 1rem; gap: .55rem; min-height: 4.8rem; padding: .5rem; border-radius: 10px; }
@@ -248,7 +246,7 @@
 }
 @media (max-width: 380px) {
   .beratzade-main-choices, .beratzade-group-grid { grid-template-columns: minmax(0, 1fr); }
-  .beratzade-choice-card { aspect-ratio: 1.35 / 1; }
+  .beratzade-choice-card { min-height: 7.25rem; aspect-ratio: auto; }
 }
 
 /* Restaurant menu: a clear catalogue first, with compact navigation on every screen. */
