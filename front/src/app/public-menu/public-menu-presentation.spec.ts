@@ -61,11 +61,13 @@ describe('restaurant public menu presentation', () => {
     for (const value of ['javascript:alert(1)', 'data:text/html,test', '//images.invalid/photo.jpg']) expect(publicImageUrl(value, '/api')).toBe('');
   });
 
-  it('defines the two menu sections with seven breakfast groups and nine grill groups', () => {
+  it('defines both menu sections with drinks available in both', () => {
     expect(BERATZADE_MENU_SECTIONS.map(section => section.id)).toEqual(['kahvalti', 'kebap-sulu-yemekler']);
-    expect(BERATZADE_MENU_SECTIONS[0].groups.length).toBe(7);
+    expect(BERATZADE_MENU_SECTIONS[0].groups.length).toBe(8);
     expect(BERATZADE_MENU_SECTIONS[1].groups.length).toBe(9);
     expect(BERATZADE_MENU_SECTIONS[1].groups.find(group => group.id === 'icecek-cesitleri')?.image).toBe('/menu-categories/icecekler.webp');
+    expect(BERATZADE_MENU_SECTIONS.map(section => section.groups.some(group => group.id === 'icecek-cesitleri'))).toEqual([true, true]);
+    expect(BERATZADE_MENU_SECTIONS[1].groups.find(group => group.id === 'corba-cesitleri')?.image).toBe('/menu-categories/gunun-corbalari.webp');
     for (const section of BERATZADE_MENU_SECTIONS) {
       expect(new Set(section.groups.map(group => group.image)).size).toBe(section.groups.length);
     }
@@ -74,7 +76,7 @@ describe('restaurant public menu presentation', () => {
   it('places the requested signature categories at the top of their sections', () => {
     expect(BERATZADE_MENU_SECTIONS[0].groups.map(group => group.id)).toEqual([
       'serpme-kahvalti', 'kahvalti-tabagi', 'menemen-cesitleri', 'omlet-sahanda',
-      'tost-cesitleri', 'sandvic-menusu', 'borek-hamur-isleri',
+      'tost-cesitleri', 'sandvic-menusu', 'borek-hamur-isleri', 'icecek-cesitleri',
     ]);
     expect(BERATZADE_MENU_SECTIONS[1].groups.slice(0, 3).map(group => group.id)).toEqual([
       'corba-cesitleri', 'gunluk-sulu-yemekler', 'izgara-kebap',
@@ -155,13 +157,16 @@ describe('restaurant public menu presentation', () => {
       { ...product(1, 'product', 'Kaşarlı Tost'), category: 'Tost Çeşitleri' },
       { ...product(2, 'tenant_product', 'Kaşarlı Menemen'), category: 'Menemen Çeşitleri' },
       { ...product(3, 'product', 'Tavuklu Pilav'), category: 'Pilav' },
+      { ...product(4, 'product', 'Tea'), category: 'Drinks' },
     ];
     const staffGroups = groupBeratzadeProductsForStaff(items);
 
-    expect(staffGroups.map(group => group.name)).toEqual(BERATZADE_MENU_SECTIONS.flatMap(section => section.groups.map(group => group.label)));
+    expect(staffGroups.map(group => group.name)).toEqual([...new Map(BERATZADE_MENU_SECTIONS.flatMap(section => section.groups).map(group => [group.id, group.label])).values()]);
     expect(staffGroups.reduce((count, group) => count + group.products.length, 0)).toBe(items.length);
     expect(staffGroups.find(group => group.id === 'tost-cesitleri')?.products[0].source).toBe('product');
     expect(staffGroups.find(group => group.id === 'menemen-cesitleri')?.products[0].source).toBe('tenant_product');
+    expect(staffGroups.filter(group => group.id === 'icecek-cesitleri').length).toBe(1);
+    expect(staffGroups.find(group => group.id === 'icecek-cesitleri')?.products).toEqual([items[3]]);
     expect(orderBeratzadeCategoryNames(['Pilav', 'Tost Çeşitleri'], true)).toEqual(['Tost Çeşitleri', 'Pilav']);
     expect(orderBeratzadeCategoryNames(['Sides', 'Main Course'], false)).toEqual(['Sides', 'Main Course']);
   });

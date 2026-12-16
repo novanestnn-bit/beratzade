@@ -113,12 +113,12 @@ try {
   assert.equal(await page.$('#beratzade-menu-title'), null, 'Main menu must not show the slogan hero');
   await page.click('.beratzade-choice-card[data-section="kahvalti"]');
   await page.waitForSelector('[data-testid="beratzade-startup-groups"]');
-  assert.equal(await page.$$eval('[data-testid="beratzade-startup-groups"] .beratzade-group-card', cards => cards.length), 7, 'Breakfast groups must open before the delayed menu API responds');
+  assert.equal(await page.$$eval('[data-testid="beratzade-startup-groups"] .beratzade-group-card', cards => cards.length), 8, 'Breakfast groups must open before the delayed menu API responds');
   assert.equal(await page.$('.public-menu-product'), null, 'Startup category view must not show stale product prices');
   await initialNavigation;
   await page.waitForFunction(() => !document.querySelector('[data-testid="beratzade-startup-menu"]'));
   await page.waitForSelector('.beratzade-menu-home-link');
-  assert.equal(await page.$$eval('.beratzade-group-card', cards => cards.length), 7);
+  assert.equal(await page.$$eval('.beratzade-group-card', cards => cards.length), 8);
   await page.click('.beratzade-menu-home-link');
   await page.waitForSelector('.beratzade-choice-card');
   assert.equal(await page.$('#beratzade-menu-title'), null, 'Main menu must not show the slogan hero');
@@ -152,7 +152,8 @@ try {
 
   await page.click('.beratzade-choice-card[data-section="kahvalti"]');
   await page.waitForSelector('.beratzade-group-card');
-  assert.equal(await page.$$eval('.beratzade-group-card', cards => cards.length), 7);
+  assert.equal(await page.$$eval('.beratzade-group-card', cards => cards.length), 8);
+  assert.ok(await page.$('.beratzade-group-card[data-group="icecek-cesitleri"]'), 'Breakfast must include the drinks group');
   assert.match(new URL(page.url()).searchParams.get('section'), /kahvalti/);
 
   await page.click('.beratzade-menu-home-link');
@@ -160,6 +161,7 @@ try {
   await page.click('.beratzade-choice-card[data-section="kebap-sulu-yemekler"]');
   await page.waitForSelector('.beratzade-group-card');
   assert.equal(await page.$$eval('.beratzade-group-card', cards => cards.length), 9);
+  assert.ok(await page.$('.beratzade-group-card[data-group="icecek-cesitleri"]'), 'Kebab and daily meals must include the drinks group');
 
   await page.click('.beratzade-group-card[data-group="izgara-kebap"]');
   await page.waitForSelector('.public-menu-product[data-product-key="product:3"]');
@@ -203,7 +205,7 @@ try {
     homepageTenantLookup: 'direct slug; no public tenant-list request',
     mobileHeroVariant: optimizedImages.includes('/menu-categories/kebaplar-ve-izgaralar-768.webp'),
     entryCards: 2,
-    breakfastGroups: 7,
+    breakfastGroups: 8,
     grillGroups: 9,
     emptyCatalog: 'preparing message; no categories or products shown',
     orderWrites: 0,

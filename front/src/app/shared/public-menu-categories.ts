@@ -58,7 +58,9 @@ export function groupBeratzadeProductsForStaff<T extends {
   image_url?: string | null;
   available?: boolean;
 }>(products: T[]): Array<{ id: string; name: string; products: T[]; subcategories: Array<{ id: string; name: string; products: T[] }> }> {
-  const groups = BERATZADE_MENU_SECTIONS.flatMap(section => section.groups);
+  const groups = [...new Map(
+    BERATZADE_MENU_SECTIONS.flatMap(section => section.groups).map(group => [group.id, group]),
+  ).values()];
   return groups.map(group => {
     const items = products.filter(product => beratzadeProductGroup(product as PublicTenantMenuCategory['products'][number]) === group.id);
     const names = [...new Set(items.map(product => product.subcategory).filter((name): name is string => !!name))];
