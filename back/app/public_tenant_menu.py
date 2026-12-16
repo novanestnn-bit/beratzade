@@ -83,6 +83,16 @@ def resolve_product_image_url(tenant_id: int, image_filename: str | None) -> str
     return f"/uploads/{tenant_id}/products/{fn}"
 
 
+def beratzade_product_image_fallback(tenant_id: int, product_name: str | None) -> str | None:
+    """Use a static Beratzade image when a legacy catalog row has no saved image path."""
+    if tenant_id != 89 or not product_name:
+        return None
+    from .seeds.beratzade_menu_images import menu_image_filename
+
+    filename = menu_image_filename(product_name)
+    return f"/{filename}" if filename else None
+
+
 def _category_slug(name: str) -> str:
     s = name.strip().lower()
     s = re.sub(r"[^\w\s-]", "", s, flags=re.UNICODE)
@@ -272,6 +282,10 @@ def _load_flat_products(
                 image_url = resolve_product_image_url(
                     tenant_id, custom_product.image_filename
                 )
+                if not image_url:
+                    image_url = beratzade_product_image_fallback(
+                        tenant_id, custom_product.name
+                    )
                 from .product_stock import product_stock_alert_payload
 
                 stock_fields = product_stock_alert_payload(custom_product)
@@ -353,7 +367,8 @@ def _load_flat_products(
                 "description": description,
                 "category": lp.category,
                 "subcategory": lp.subcategory,
-                "image_url": resolve_product_image_url(tenant_id, lp.image_filename),
+                "image_url": resolve_product_image_url(tenant_id, lp.image_filename)
+                or beratzade_product_image_fallback(tenant_id, lp.name),
                 "available": True,
                 **product_stock_alert_payload(lp),
             }
