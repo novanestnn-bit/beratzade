@@ -203,13 +203,17 @@
               >×</button>
             }
           </div>
-          @if (isBeratzadeGroupView()) {
+          @if (isBeratzadeGroupView() || isBeratzadeSectionLanding()) {
             @if (activeBeratzadeSection(); as section) {
               <nav class="menu-quick-categories" [attr.aria-label]="section.labelKey | translate" data-testid="menu-quick-categories">
                 <button type="button" (click)="backToBeratzadeLanding()">{{ 'MENU_EXPERIENCE.MAIN_MENU' | translate }}</button>
-                <button type="button" (click)="backToBeratzadeSection()">{{ section.labelKey | translate }}</button>
-                @for (group of section.groups; track group.id) {
-                  <button type="button" [class.is-active]="activeBeratzadeGroup()?.id === group.id" [attr.aria-current]="activeBeratzadeGroup()?.id === group.id ? 'page' : null" (click)="openBeratzadeGroup(group)">{{ group.labelKey ? (group.labelKey | translate) : group.label }}<small>{{ beratzadeGroupProductCount(group) }}</small></button>
+                @for (sectionLink of beratzadeSections; track sectionLink.id) {
+                  <button type="button" [class.is-active]="section.id === sectionLink.id" [attr.aria-current]="section.id === sectionLink.id ? 'page' : null" (click)="openBeratzadeSection(sectionLink)">{{ sectionLink.labelKey | translate }}</button>
+                }
+                @if (isBeratzadeGroupView()) {
+                  @for (group of section.groups; track group.id) {
+                    <button type="button" [class.is-active]="activeBeratzadeGroup()?.id === group.id" [attr.aria-current]="activeBeratzadeGroup()?.id === group.id ? 'page' : null" (click)="openBeratzadeGroup(group)">{{ group.labelKey ? (group.labelKey | translate) : group.label }}<small>{{ beratzadeGroupProductCount(group) }}</small></button>
+                  }
                 }
               </nav>
             }
@@ -318,6 +322,12 @@
         </section>
       } @else if (isBeratzadeSectionLanding()) {
         @if (activeBeratzadeSection(); as section) {
+          <nav class="menu-quick-categories beratzade-section-quick-nav" [attr.aria-label]="section.labelKey | translate" data-testid="menu-quick-categories">
+            <button type="button" (click)="backToBeratzadeLanding()">{{ 'MENU_EXPERIENCE.MAIN_MENU' | translate }}</button>
+            @for (sectionLink of beratzadeSections; track sectionLink.id) {
+              <button type="button" [class.is-active]="section.id === sectionLink.id" [attr.aria-current]="section.id === sectionLink.id ? 'page' : null" (click)="openBeratzadeSection(sectionLink)">{{ sectionLink.labelKey | translate }}</button>
+            }
+          </nav>
           <section class="beratzade-group-index" [attr.aria-label]="section.labelKey | translate" data-testid="beratzade-group-index">
             <div class="beratzade-group-heading"><span>{{ 'MENU_EXPERIENCE.CATEGORIES' | translate }}</span><small>{{ 'MENU_EXPERIENCE.SECTION_COUNT' | translate: { count: section.groups.length } }}</small></div>
             <div class="beratzade-group-grid">

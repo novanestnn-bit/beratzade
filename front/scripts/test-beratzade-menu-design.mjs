@@ -154,6 +154,26 @@ try {
   await page.waitForSelector('.beratzade-group-card');
   assert.equal(await page.$$eval('.beratzade-group-card', cards => cards.length), 8);
   assert.ok(await page.$('.beratzade-group-card[data-group="icecek-cesitleri"]'), 'Breakfast must include the drinks group');
+  await page.click('.beratzade-group-card[data-group="serpme-kahvalti"]');
+  await page.waitForSelector('[data-testid="menu-quick-categories"] button');
+  assert.deepEqual(
+    await page.$$eval('[data-testid="menu-quick-categories"] button', buttons => buttons.slice(0, 3).map(button => button.textContent.trim())),
+    ['Ana Menüye Dön', 'Kahvaltı', 'Kebap & Sulu Yemekler'],
+    'Breakfast groups must keep main menu first and expose both main sections',
+  );
+  await page.click('[data-testid="menu-quick-categories"] button:nth-child(3)');
+  await page.waitForFunction(() => new URL(location.href).searchParams.get('section') === 'kebap-sulu-yemekler');
+  await page.waitForSelector('.beratzade-group-card');
+  assert.equal(await page.$$eval('.beratzade-group-card', cards => cards.length), 9, 'Section shortcut must switch to grill groups');
+  assert.deepEqual(
+    await page.$$eval('[data-testid="menu-quick-categories"] button', buttons => buttons.slice(0, 3).map(button => button.textContent.trim())),
+    ['Ana Menüye Dön', 'Kahvaltı', 'Kebap & Sulu Yemekler'],
+    'Grill groups must keep main menu first and expose both main sections',
+  );
+  await page.click('[data-testid="menu-quick-categories"] button:nth-child(2)');
+  await page.waitForFunction(() => new URL(location.href).searchParams.get('section') === 'kahvalti');
+  await page.waitForSelector('.beratzade-group-card');
+  assert.equal(await page.$$eval('.beratzade-group-card', cards => cards.length), 8, 'Section shortcut must switch back to breakfast groups');
   assert.match(new URL(page.url()).searchParams.get('section'), /kahvalti/);
 
   await page.click('.beratzade-menu-home-link');
