@@ -79,7 +79,9 @@ def run() -> dict[str, int | bool]:
             or not report["categories_match"]
             or not report["image_files_present"]
             or report["demo_products"] != 0
-            or report["mapped_images"] != 57
+            or report["mapped_images"] != sum(
+                menu_image_filename(name) is not None for _category, name, _price, _description in MENU
+            )
         ):
             raise RuntimeError(
                 f"Menu verification failed; missing_products={len(missing_products)}, "
