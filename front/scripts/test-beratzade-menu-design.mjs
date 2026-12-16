@@ -13,6 +13,8 @@ const tenant = {
   currency_code: 'TRY',
   logo_filename: null,
   header_background_filename: null,
+  phone: '+905354041484',
+  whatsapp: '+905354041484',
 };
 const landingTenant = {
   ...tenant,
@@ -108,6 +110,19 @@ try {
   await page.setViewport({ width: 390, height: 844 });
   const initialNavigation = page.goto(`${base}/public-menu/${tenant.public_slug}?lang=tr`, { waitUntil: 'networkidle2' });
   await page.waitForSelector('[data-testid="beratzade-startup-menu"]');
+  await page.waitForSelector('[data-testid="beratzade-contact-fab"]');
+  assert.deepEqual(
+    await page.$$eval('[data-testid="beratzade-contact-fab"] a', links => links.map(link => [link.dataset.contact, link.getAttribute('href')])),
+    [
+      ['instagram', 'https://www.instagram.com/beratzade_kebap_kahvalt?jplx=b2o1ZHN5YmtuMGts'],
+      ['phone', 'tel:+905354041484'],
+      ['whatsapp', 'https://wa.me/905354041484'],
+      ['google-review', 'https://g.page/r/Cbij12waSLZJEBM/review'],
+    ],
+    'Public menu must show working fixed Instagram, phone, WhatsApp, and Google review links',
+  );
+  const contactFabBounds = await page.$eval('[data-testid="beratzade-contact-fab"]', element => element.getBoundingClientRect().toJSON());
+  assert.ok(contactFabBounds.right <= 390 && contactFabBounds.bottom <= 844, 'Contact shortcuts must fit within the phone viewport');
   assert.equal(await page.$$eval('.beratzade-choice-card', cards => cards.length), 2, 'Static menu choices must appear during a delayed API response');
   assert.equal(await page.$('.public-menu-product'), null, 'Loading view must not show stale product prices');
   assert.equal(await page.$('#beratzade-menu-title'), null, 'Main menu must not show the slogan hero');
