@@ -302,6 +302,10 @@ def _load_flat_products(
             description = catalog_item.description
         if not image_url:
             image_url = _resolve_tenant_product_image(session, tenant_id, tp)
+        if not image_url:
+            image_url = beratzade_product_image_fallback(
+                tenant_id, custom_product.name if custom_product else tp.name
+            )
 
         entity_type = "product" if custom_product else "tenant_product"
         entity_id = custom_product.id if custom_product else tp.id
