@@ -34,18 +34,48 @@
   }
   @if (loading()) {
     @if (isBeratzadeMenuOnly()) {
-      <main class="book-content public-menu-content beratzade-startup" data-testid="beratzade-startup-menu">
-        <section class="beratzade-main-choices" [attr.aria-label]="'MENU_EXPERIENCE.MENU_SECTIONS' | translate">
-          @for (section of beratzadeSections; track section.id) {
-            <button type="button" class="beratzade-choice-card" (click)="openBeratzadeSection(section)" [attr.data-section]="section.id">
-              <img [src]="section.image" [srcset]="section.imageMobile + ' 768w, ' + section.image + ' 1366w'" sizes="(max-width: 699px) 36vw, 40vw" [alt]="section.imageAlt" [attr.fetchpriority]="$first ? 'high' : null" [attr.loading]="$first ? 'eager' : 'lazy'" decoding="async" />
-              <span class="beratzade-choice-copy">
-                <strong>{{ section.labelKey | translate }}</strong>
-                <span>{{ 'MENU_EXPERIENCE.VIEW_MENU' | translate }}</span>
-              </span>
-            </button>
-          }
-        </section>
+      <main class="book-content public-menu-content beratzade-startup" [class.is-beratzade-landing]="isBeratzadeLanding()" data-testid="beratzade-startup-menu">
+        @if (activeBeratzadeGroup(); as group) {
+          <section class="beratzade-group-index" aria-live="polite" data-testid="beratzade-startup-group">
+            <div class="beratzade-group-heading"><span>{{ group.labelKey ? (group.labelKey | translate) : group.label }}</span></div>
+            <button type="button" class="beratzade-menu-home-link" (click)="backToBeratzadeSection()">{{ 'MENU_EXPERIENCE.CATEGORIES' | translate }}</button>
+          </section>
+        } @else if (activeBeratzadeSection(); as section) {
+          <section class="beratzade-group-index" [attr.aria-label]="section.labelKey | translate" data-testid="beratzade-startup-groups">
+            <div class="beratzade-group-heading"><span>{{ section.labelKey | translate }}</span><small>{{ 'MENU_EXPERIENCE.SECTION_COUNT' | translate: { count: section.groups.length } }}</small></div>
+            <div class="beratzade-group-grid">
+              @for (group of section.groups; track group.id) {
+                <button type="button" class="beratzade-group-card" (click)="openBeratzadeGroup(group)" [attr.data-group]="group.id">
+                  <span class="beratzade-group-image"><img [src]="group.image" alt="" loading="lazy" decoding="async" /></span>
+                  <span class="beratzade-group-copy"><strong>{{ group.labelKey ? (group.labelKey | translate) : group.label }}</strong></span>
+                  <span class="beratzade-group-arrow" aria-hidden="true">↗</span>
+                </button>
+              }
+            </div>
+          </section>
+        } @else {
+          <section class="beratzade-menu-intro beratzade-landing-intro" aria-labelledby="beratzade-landing-title">
+            <div class="beratzade-menu-intro-inner">
+              <div class="beratzade-menu-intro-copy">
+                <p class="beratzade-menu-eyebrow">{{ 'MENU_EXPERIENCE.EYEBROW' | translate }} <span aria-hidden="true">✳</span></p>
+                <h1 id="beratzade-landing-title">{{ 'MENU_EXPERIENCE.TITLE' | translate }}</h1>
+                <p class="beratzade-menu-description">{{ 'MENU_EXPERIENCE.DESCRIPTION' | translate }}</p>
+              </div>
+              <figure class="menu-editorial" aria-hidden="true"><img [src]="editorialImage()" alt="" fetchpriority="high" decoding="async" /><figcaption>BERATZADE <span>KEBAP & KAHVALTI</span></figcaption></figure>
+            </div>
+          </section>
+          <section class="beratzade-main-choices" [attr.aria-label]="'MENU_EXPERIENCE.MENU_SECTIONS' | translate">
+            @for (section of beratzadeSections; track section.id) {
+              <button type="button" class="beratzade-choice-card" (click)="openBeratzadeSection(section)" [attr.data-section]="section.id">
+                <img [src]="section.image" [srcset]="section.imageMobile + ' 768w, ' + section.image + ' 1366w'" sizes="(max-width: 699px) 36vw, 40vw" [alt]="section.imageAlt" [attr.fetchpriority]="$first ? 'high' : null" [attr.loading]="$first ? 'eager' : 'lazy'" decoding="async" />
+                <span class="beratzade-choice-copy">
+                  <strong>{{ section.labelKey | translate }}</strong>
+                  <span>{{ 'MENU_EXPERIENCE.VIEW_MENU' | translate }}</span>
+                </span>
+              </button>
+            }
+          </section>
+        }
         <p class="beratzade-startup-note" role="status">{{ 'PUBLIC_MENU.LOADING' | translate }}</p>
       </main>
     } @else {
@@ -147,7 +177,7 @@
       </header>
     }
 
-    <main class="book-content public-menu-content">
+    <main class="book-content public-menu-content" [class.is-beratzade-landing]="isBeratzadeLanding()">
       @if (!isBeratzadeMenuOnly()) {
         <p class="public-menu-readonly-hint">{{ 'PUBLIC_MENU.READ_ONLY_HINT' | translate }}</p>
       }
@@ -264,6 +294,16 @@
           </div>
         </section>
       } @else if (isBeratzadeLanding()) {
+        <section class="beratzade-menu-intro beratzade-landing-intro" aria-labelledby="beratzade-landing-title">
+          <div class="beratzade-menu-intro-inner">
+            <div class="beratzade-menu-intro-copy">
+              <p class="beratzade-menu-eyebrow">{{ 'MENU_EXPERIENCE.EYEBROW' | translate }} <span aria-hidden="true">✳</span></p>
+              <h1 id="beratzade-landing-title">{{ 'MENU_EXPERIENCE.TITLE' | translate }}</h1>
+              <p class="beratzade-menu-description">{{ 'MENU_EXPERIENCE.DESCRIPTION' | translate }}</p>
+            </div>
+            <figure class="menu-editorial" aria-hidden="true"><img [src]="editorialImage()" alt="" fetchpriority="high" decoding="async" /><figcaption>BERATZADE <span>KEBAP & KAHVALTI</span></figcaption></figure>
+          </div>
+        </section>
         <section class="beratzade-main-choices" [attr.aria-label]="'MENU_EXPERIENCE.MENU_SECTIONS' | translate" data-testid="beratzade-main-choices">
           @for (section of beratzadeSections; track section.id) {
             <button type="button" class="beratzade-choice-card" (click)="openBeratzadeSection(section)" [attr.data-section]="section.id">

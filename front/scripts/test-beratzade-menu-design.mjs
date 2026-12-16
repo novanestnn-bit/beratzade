@@ -110,10 +110,17 @@ try {
   await page.waitForSelector('[data-testid="beratzade-startup-menu"]');
   assert.equal(await page.$$eval('.beratzade-choice-card', cards => cards.length), 2, 'Static menu choices must appear during a delayed API response');
   assert.equal(await page.$('.public-menu-product'), null, 'Loading view must not show stale product prices');
+  assert.equal(await page.$('#beratzade-menu-title'), null, 'Main menu must not show the slogan hero');
+  await page.click('.beratzade-choice-card[data-section="kahvalti"]');
+  await page.waitForSelector('[data-testid="beratzade-startup-groups"]');
+  assert.equal(await page.$$eval('[data-testid="beratzade-startup-groups"] .beratzade-group-card', cards => cards.length), 7, 'Breakfast groups must open before the delayed menu API responds');
+  assert.equal(await page.$('.public-menu-product'), null, 'Startup category view must not show stale product prices');
   await initialNavigation;
   await page.waitForFunction(() => !document.querySelector('[data-testid="beratzade-startup-menu"]'));
+  await page.waitForSelector('.beratzade-menu-home-link');
+  assert.equal(await page.$$eval('.beratzade-group-card', cards => cards.length), 7);
+  await page.click('.beratzade-menu-home-link');
   await page.waitForSelector('.beratzade-choice-card');
-  assert.equal(await page.$$eval('.beratzade-choice-card', cards => cards.length), 2);
   assert.equal(await page.$('#beratzade-menu-title'), null, 'Main menu must not show the slogan hero');
   assert.equal(await page.$('.beratzade-choice-count'), null, 'Main menu must not show product counts');
   for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
@@ -121,14 +128,19 @@ try {
     const layout = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       cards: [...document.querySelectorAll('.beratzade-choice-card')].map(card => card.getBoundingClientRect().toJSON()),
+      intro: document.querySelector('.beratzade-landing-intro')?.getBoundingClientRect().toJSON() ?? null,
+      content: document.querySelector('.public-menu-content.is-beratzade-landing')?.getBoundingClientRect().toJSON() ?? null,
     }));
     assert.ok(layout.scrollWidth <= width, `Menu must not overflow at ${width}px`);
     assert.equal(layout.cards.length, 2);
     if (width <= 699) {
       assert.ok(layout.cards.every(card => card.width >= width - 40), `Phone menu cards must use the available width at ${width}px`);
       assert.ok(layout.cards[1].top > layout.cards[0].top, `Phone menu cards must stack at ${width}px`);
-    } else {
-      assert.equal(layout.cards[1].top, layout.cards[0].top, `Desktop menu cards must share a row at ${width}px`);
+      assert.ok(layout.intro?.height > 0, `Phone main menu must include the editorial intro at ${width}px`);
+      assert.ok(Math.abs(layout.cards[0].height - layout.cards[1].height) < 2, `Phone menu sections must share the available height at ${width}px`);
+      assert.ok(layout.content?.height >= 760, `Phone menu must fill the visible page below its header at ${width}px`);
+    } else if (width >= 850) {
+      assert.ok(Math.abs(layout.cards[1].top - layout.cards[0].top) < 2, `Desktop menu cards must share a row at ${width}px`);
     }
   }
   await page.setViewport({ width: 390, height: 844 });
@@ -187,7 +199,7 @@ try {
     data: 'synthetic browser-only fixture; not an API integration test',
     viewport: '390x844',
     responsiveWidths: [320, 375, 390, 430, 768, 1024, 1440],
-    delayedApiStartup: 'static menu choices shown without stale product prices',
+    delayedApiStartup: 'breakfast groups open before the menu API responds; no stale prices shown',
     homepageTenantLookup: 'direct slug; no public tenant-list request',
     mobileHeroVariant: optimizedImages.includes('/menu-categories/kebaplar-ve-izgaralar-768.webp'),
     entryCards: 2,

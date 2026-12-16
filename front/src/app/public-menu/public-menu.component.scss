@@ -237,12 +237,20 @@
 @media (max-width: 850px) { .beratzade-group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 699px) {
   .is-beratzade .public-menu-content { padding-top: 0; }
-  .beratzade-main-choices { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: .75rem 0 2rem; }
-  .beratzade-choice-card { min-height: 7.5rem; aspect-ratio: auto; border-radius: 14px; }
-  .beratzade-choice-card img { inset: 0 auto 0 0; width: 36%; height: 100%; }
-  .beratzade-choice-copy { inset: 0 .8rem 0 calc(36% + .9rem); align-content: center; gap: .55rem; }
-  .beratzade-choice-copy strong { font-size: clamp(1rem, 4.5vw, 1.2rem); line-height: 1.25; }
-  .beratzade-choice-copy > span { font-size: .75rem; }
+  .is-beratzade .public-menu-content.is-beratzade-landing { display: flex; flex-direction: column; box-sizing: border-box; min-height: calc(100dvh - 4.4rem); padding: 0 .85rem .85rem; }
+  .beratzade-landing-intro { flex: 0 0 auto; margin-inline: -.85rem; }
+  .beratzade-landing-intro .beratzade-menu-intro-inner { min-height: 0; padding: 1rem .85rem; gap: .85rem; }
+  .beratzade-landing-intro .beratzade-menu-eyebrow { margin: 0 0 .45rem; }
+  .beratzade-landing-intro h1 { max-width: 18ch; font-size: clamp(1.55rem, 7vw, 2rem); line-height: 1.05; }
+  .beratzade-landing-intro .beratzade-menu-description { margin-top: .4rem; font-size: .64rem; line-height: 1.45; }
+  .beratzade-landing-intro .menu-editorial { flex: 0 0 31%; width: 31%; height: 7.25rem; border-radius: 42px 6px 6px 6px; }
+  .beratzade-main-choices { flex: 1 1 auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); min-height: 0; gap: .65rem; padding: .65rem 0 0; }
+  .beratzade-choice-card { min-height: 0; aspect-ratio: auto; border-radius: 18px; }
+  .beratzade-choice-card img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .beratzade-choice-shade { display: block; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgb(25 18 13 / 68%), rgb(25 18 13 / 3%) 72%); }
+  .beratzade-choice-copy { inset: auto 1.1rem 1rem; gap: .35rem; }
+  .beratzade-choice-copy strong { max-width: 17ch; color: #fff; font: 500 clamp(1.35rem, 6vw, 1.8rem)/1.12 Georgia, 'Times New Roman', serif; text-shadow: 0 1px 12px rgb(0 0 0 / 22%); }
+  .beratzade-choice-copy > span { color: #fff8ec; font-size: .74rem; }
   .beratzade-group-index { padding-top: .2rem; }
   .beratzade-group-grid { gap: .55rem; }
   .beratzade-group-card { grid-template-columns: 3.8rem minmax(0, 1fr) 1rem; gap: .55rem; min-height: 4.8rem; padding: .5rem; border-radius: 10px; }
@@ -252,6 +260,8 @@
   .beratzade-group-arrow { font-size: .9rem; }
 }
 @media (max-width: 380px) {
+  .beratzade-landing-intro .beratzade-menu-intro-inner { padding-block: .75rem; }
+  .beratzade-landing-intro .menu-editorial { height: 6.6rem; }
   .beratzade-main-choices, .beratzade-group-grid { grid-template-columns: minmax(0, 1fr); }
   .beratzade-choice-card { min-height: 7.25rem; aspect-ratio: auto; }
 }
