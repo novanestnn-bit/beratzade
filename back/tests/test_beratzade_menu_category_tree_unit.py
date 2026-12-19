@@ -40,6 +40,10 @@ def test_approved_beverage_and_lentil_soup_images_resolve_from_static_assets():
     )
     assert beratzade_product_image_fallback(1, "Coca-Cola (330 ml)") is None
     assert menu_image_filename("Mercimek Çorbası") == "menu-images/beratzade/mercimek-corbasi.jpg"
+    assert beratzade_product_image_fallback(89, "Tavuk Suyu Çorbası") == (
+        "/menu-images/beratzade/tavuk-suyu-corbasi.png"
+    )
+    assert menu_image_filename("Tavuk Suyu Çorbası") == "menu-images/beratzade/tavuk-suyu-corbasi.png"
 
 
 def test_every_beratzade_image_mapping_has_a_bundled_static_file():

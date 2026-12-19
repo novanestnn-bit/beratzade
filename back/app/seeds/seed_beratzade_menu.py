@@ -117,6 +117,7 @@ MENU = [
     ("İçecek Çeşitleri", "Su (500 ml)", 2500, None),
     ("İçecek Çeşitleri", "Capri-Sun Mystic Dragon (200 ml)", 3500, None),
     ("Çorba Çeşitleri", "Mercimek Çorbası", 10000, None),
+    ("Çorba Çeşitleri", "Tavuk Suyu Çorbası", 10000, None),
 ]
 
 CATEGORIES = [

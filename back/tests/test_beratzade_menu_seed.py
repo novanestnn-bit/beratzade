@@ -39,12 +39,14 @@ def test_admin_category_list_uses_the_restaurant_menu_not_global_catalog():
     session.exec.assert_not_called()
 
 
-def test_approved_menu_catalog_has_91_priced_items_and_16_categories():
-    assert len(MENU) == 91
+def test_approved_menu_catalog_has_92_priced_items_and_16_categories():
+    assert len(MENU) == 92
     assert len(CATEGORIES) == 16
     assert len({normalize_name(row[1]) for row in MENU}) == len(MENU)
     assert "Günlük Sulu Yemekler" in CATEGORIES
     assert "Çorba Çeşitleri" in CATEGORIES
+    soups = {name: price for category, name, price, _ in MENU if category == "Çorba Çeşitleri"}
+    assert soups == {"Mercimek Çorbası": 10000, "Tavuk Suyu Çorbası": 10000}
     assert all("DEMO" not in name.upper() for _, name, _, _ in MENU)
     assert TENANT_ID == 89
 
@@ -109,7 +111,7 @@ def test_requested_beverages_have_the_approved_prices():
     }
     assert all(actual.get(normalize_name(name)) == price for name, price in expected.items())
     assert all(actual.get(normalize_name(name)) == price for name, price in APPROVED_ITEMS)
-    assert len(APPROVED_ITEMS) == 32
+    assert len(APPROVED_ITEMS) == 33
 
 def test_existing_product_ids_are_kept_for_approved_duplicate_and_sutlac_alias():
     product_ids = _menu_product_id_map()

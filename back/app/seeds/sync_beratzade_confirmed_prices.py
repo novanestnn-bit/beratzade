@@ -56,6 +56,7 @@ APPROVED_ITEMS: tuple[tuple[str, int], ...] = (
     ("Capri-Sun Multivitamin (200 ml)", 3500),
     ("Capri-Sun Mystic Dragon (200 ml)", 3500),
     ("Mercimek Çorbası", 10000),
+    ("Tavuk Suyu Çorbası", 10000),
 )
 
 # Preserve the IDs of equivalent rows already on the menu.
@@ -113,7 +114,7 @@ def run(*, dry_run: bool = False) -> tuple[int, int]:
                 if len(candidates) > 1:
                     raise RuntimeError(f"Ambiguous Beratzade product mapping: {name!r}.")
 
-                category = SOUP_CATEGORY if name == "Mercimek Çorbası" else CATEGORY
+                category = SOUP_CATEGORY if name in {"Mercimek Çorbası", "Tavuk Suyu Çorbası"} else CATEGORY
                 if candidates:
                     product = candidates[0]
                     product.name = name

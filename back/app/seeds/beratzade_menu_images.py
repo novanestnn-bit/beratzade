@@ -88,6 +88,7 @@ PHOTO_BY_PRODUCT = {
     _key("Bardak Ayran"): "buyuk-ayran.jpg",
     # Used automatically if the owner adds the confirmed-price product later.
     _key("Mercimek Çorbası"): "mercimek-corbasi.jpg",
+    _key("Tavuk Suyu Çorbası"): "tavuk-suyu-corbasi.png",
     # Additional products visible in the owner's supplied beverage photos.
     _key("Beypazarı Maden Suyu (200 ml)"): "beypazari-karakoca-maden-suyu-200.png",
     _key("Doğanay Acılı Şalgam (300 ml)"): "doganay-acili-salgam-300.jpg",
