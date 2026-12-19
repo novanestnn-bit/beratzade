@@ -1,9 +1,10 @@
 import type { PublicTenantMenuCategory, PublicTenantMenuProduct } from '../services/api.service';
-import { orderBeratzadeMenuCategories } from '../shared/public-menu-categories';
+import { beratzadeMenuCategoryLabel, orderBeratzadeMenuCategories } from '../shared/public-menu-categories';
 import { groupBeratzadeProductsForStaff, orderBeratzadeCategoryNames } from '../shared/public-menu-categories';
 import {
   BERATZADE_MENU_SECTIONS,
   beratzadeProductGroup,
+  beratzadeProductDisplayName,
   beratzadeProductMatchesGroup,
   beratzadeSectionForProduct,
   categoryForProduct,
@@ -19,6 +20,13 @@ function product(id: number, source: 'product' | 'tenant_product', name = 'Isola
 }
 
 describe('restaurant public menu presentation', () => {
+  it('shows portion wording for legacy grill labels only', () => {
+    const adana = { ...product(1, 'product', 'Adana Kebap Servis'), category: 'Izgara & Kebap Çeşitleri' };
+    const tea = { ...product(2, 'product', 'Çay Servis'), category: 'İçecek Çeşitleri' };
+    expect(beratzadeProductDisplayName(adana)).toBe('Adana Kebap Porsiyon');
+    expect(beratzadeProductDisplayName(tea)).toBe('Çay Servis');
+    expect(beratzadeMenuCategoryLabel('Servisler')).toBe('Porsiyonlar');
+  });
   it('finds Turkish dish names without accents and regardless of search word order', () => {
     const dish = product(1, 'product', 'Çıtır Tavuk Dürüm');
     expect(matchesMenuSearch(dish, 'durum citir')).toBeTrue();

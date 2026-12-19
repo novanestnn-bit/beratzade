@@ -437,7 +437,7 @@
                       class="public-menu-product-card"
                       [class.is-unavailable]="!product.available"
                       type="button"
-                      [attr.aria-label]="product.name + ' — ' + ('MENU_EXPERIENCE.VIEW_DETAILS' | translate)"
+                      [attr.aria-label]="displayProductName(product) + ' — ' + ('MENU_EXPERIENCE.VIEW_DETAILS' | translate)"
                       (click)="openProductDetails(product)"
                     >
                       <span class="public-menu-product-image-wrap">
@@ -445,7 +445,7 @@
                           <img
                             class="public-menu-product-image"
                             [src]="productImageUrl(product.image_url)"
-                            [alt]="product.name"
+                            [alt]="displayProductName(product)"
                             loading="lazy"
                             decoding="async"
                             (error)="productImageFailed(product)"
@@ -466,7 +466,7 @@
                       </span>
                       <span class="public-menu-product-body">
                         <span class="public-menu-product-header">
-                          <span class="public-menu-product-name">{{ product.name }}</span>
+                          <span class="public-menu-product-name">{{ displayProductName(product) }}</span>
                           <span class="public-menu-product-price">
                             @if (product.list_price_formatted && product.promo_label) {
                               <del>{{ product.list_price_formatted }}</del>
@@ -513,7 +513,7 @@
             <button class="public-menu-detail-close" type="button" (click)="closeProductDetails()" [attr.aria-label]="'COMMON.CLOSE' | translate">×</button>
             <div class="public-menu-detail-image" [class.no-photo]="!hasProductImage(product)">
               @if (hasProductImage(product)) {
-                <img [src]="productImageUrl(product.image_url)" [alt]="product.name" decoding="async" (error)="productImageFailed(product)" />
+                <img [src]="productImageUrl(product.image_url)" [alt]="displayProductName(product)" decoding="async" (error)="productImageFailed(product)" />
               } @else {
                 <span class="public-menu-product-placeholder" aria-hidden="true">
                   <svg viewBox="0 0 96 96" fill="none">
@@ -526,7 +526,7 @@
             </div>
             <div class="public-menu-detail-copy">
               <p class="menu-detail-eyebrow">{{ 'MENU_EXPERIENCE.PRODUCT_INFO' | translate }}</p>
-              <h2 [id]="'product-detail-title-' + productKey(product)">{{ product.name }}</h2>
+              <h2 [id]="'product-detail-title-' + productKey(product)">{{ displayProductName(product) }}</h2>
               @if (product.description?.trim()) {
                 <p>{{ product.description }}</p>
               }

@@ -25,6 +25,7 @@ export function beratzadeMenuCategorySlug(categoryId: string): string {
 
 export function beratzadeMenuCategoryLabel(categoryName: string): string {
   const slug = publicMenuCategorySlug(categoryName);
+  if (slug === 'servisler') return 'Porsiyonlar';
   if (slug === 'gunun-yemekleri') return 'Ev Yemekleri';
   if (slug === 'kebaplar-ve-izgaralar') return 'Kebap & Izgara';
   if (slug === 'mezeler-ve-salatalar') return 'Mezeler & Salatalar';

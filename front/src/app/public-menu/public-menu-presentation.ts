@@ -149,6 +149,12 @@ export function beratzadeProductGroup(product: PublicTenantMenuProduct): string 
   return 'hamburger';
 }
 
+/** Present legacy grill product labels with the owner-approved portion wording. */
+export function beratzadeProductDisplayName(product: PublicTenantMenuProduct): string {
+  if (beratzadeProductGroup(product) !== 'izgara-kebap') return product.name;
+  return product.name.replace(/\s+servis$/i, ' Porsiyon');
+}
+
 export function beratzadeSectionForProduct(product: PublicTenantMenuProduct): BeratzadeSectionId {
   const group = beratzadeProductGroup(product);
   return ['kahvalti-tabagi', 'serpme-kahvalti', 'menemen-cesitleri', 'omlet-sahanda', 'tost-cesitleri', 'sandvic-menusu', 'borek-hamur-isleri'].includes(group) ? 'kahvalti' : 'kebap-sulu-yemekler';

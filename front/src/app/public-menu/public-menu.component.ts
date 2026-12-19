@@ -42,6 +42,7 @@ import {
   BeratzadeMenuGroup,
   BeratzadeMenuSection,
   beratzadeProductMatchesGroup,
+  beratzadeProductDisplayName,
   categoryProducts,
   matchesMenuSearch,
   menuProducts,
@@ -614,6 +615,10 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
     const key = keyMap[category];
     if (key) return this.translate.instant(key);
     return category;
+  }
+
+  displayProductName(product: PublicTenantMenuProduct): string {
+    return this.isBeratzadeMenuOnly() ? beratzadeProductDisplayName(product) : product.name;
   }
 
   categoryPanelId(categoryId: string): string {
