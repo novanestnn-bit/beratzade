@@ -85,7 +85,7 @@ describe('restaurant public menu presentation', () => {
 
   it('groups current products for display without changing their API values', () => {
     const toast = { ...product(1, 'product', 'Kaşarlı Tost'), category: 'Kahvaltı' };
-    const grill = { ...product(2, 'tenant_product', 'Adana Kebap Servis'), category: 'Izgara & Kebap Çeşitleri' };
+    const grill = { ...product(2, 'tenant_product', 'Adana Kebap Porsiyon'), category: 'Izgara & Kebap Çeşitleri' };
     const stew = { ...product(3, 'product', 'Günün Yemeği'), category: 'Günün Yemekleri' };
     const tea = { ...product(4, 'product', 'Küçük Çay'), category: 'İçecekler' };
     const breakfast = product(5, 'product', 'Serpme Kahvaltı');
@@ -144,11 +144,11 @@ describe('restaurant public menu presentation', () => {
   it('preserves brochure subcategories in the staff POS menu', () => {
     const items = [
       { ...product(1, 'product', 'Adana Dürüm'), category: 'Izgara & Kebap Çeşitleri', subcategory: 'Dürümler & Ekmek Arası' },
-      { ...product(2, 'product', 'Adana Kebap Servis'), category: 'Izgara & Kebap Çeşitleri', subcategory: 'Servisler' },
+      { ...product(2, 'product', 'Adana Kebap Porsiyon'), category: 'Izgara & Kebap Çeşitleri', subcategory: 'Porsiyonlar' },
     ];
     const grill = groupBeratzadeProductsForStaff(items).find(group => group.id === 'izgara-kebap')!;
     expect(grill.products).toEqual([]);
-    expect(grill.subcategories.map(group => group.name)).toEqual(['Dürümler & Ekmek Arası', 'Servisler']);
+    expect(grill.subcategories.map(group => group.name)).toEqual(['Dürümler & Ekmek Arası', 'Porsiyonlar']);
     expect(grill.subcategories.flatMap(group => group.products)).toEqual(items);
   });
 

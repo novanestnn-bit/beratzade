@@ -16,7 +16,7 @@ describe('Beratzade catalog safety presentation', () => {
   });
 
   it('puts chicken skewer, wings and chops under grill', () => {
-    for (const [id, name] of [[615, 'Tavuk Sis Servis'], [616, 'Tavuk Kanat Servis'], [617, 'Tavuk Pirzola Servis']] as const) {
+    for (const [id, name] of [[615, 'Tavuk Sis Porsiyon'], [616, 'Tavuk Kanat Porsiyon'], [617, 'Tavuk Pirzola Porsiyon']] as const) {
       expect(beratzadeProductGroup(product(id, name, 'Kebaplar ve Izgaralar', 'Tavuk')))
         .toBe('izgara-kebap');
     }
@@ -26,7 +26,7 @@ describe('Beratzade catalog safety presentation', () => {
     const heading = product(620, 'Heading', 'Gunun Yemekleri');
     heading.name = String.fromCharCode(71, 252, 110, 108, 252, 107, 32, 83, 117, 108, 117, 32, 89, 101, 109, 101, 107, 108, 101, 114);
     const duplicate = product(612, 'Urfa kebap servis', 'Kebaplar ve Izgaralar', 'Et');
-    const canonical = product(613, 'Urfa Kebap Servis', 'Kebaplar ve Izgaralar', 'Et');
+    const canonical = product(613, 'Urfa Kebap Porsiyon', 'Kebaplar ve Izgaralar', 'Et');
     const category: PublicTenantMenuCategory = {
       id: 'grill', name: 'Kebaplar ve Izgaralar', products: [heading, duplicate, canonical],
     };

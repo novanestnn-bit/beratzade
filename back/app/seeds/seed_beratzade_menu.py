@@ -60,14 +60,14 @@ MENU = [
     ("Izgara & Kebap Çeşitleri", "Ciğer Dürüm", 28000, None),
     ("Izgara & Kebap Çeşitleri", "Et Dürüm", 37500, None),
     ("Izgara & Kebap Çeşitleri", "Köfte Ekmek", 25000, None),
-    ("Izgara & Kebap Çeşitleri", "Adana Kebap Servis", 45000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
-    ("Izgara & Kebap Çeşitleri", "Urfa Kebap Servis", 45000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
-    ("Izgara & Kebap Çeşitleri", "Et Şiş Servis", 45000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
-    ("Izgara & Kebap Çeşitleri", "Tavuk Şiş Servis", 30000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
-    ("Izgara & Kebap Çeşitleri", "Tavuk Kanat Servis", 35000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
-    ("Izgara & Kebap Çeşitleri", "Tavuk Pirzola Servis", 35000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
-    ("Izgara & Kebap Çeşitleri", "Köfte Servis", 40000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
-    ("Izgara & Kebap Çeşitleri", "Ciğer Servis", 40000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
+    ("Izgara & Kebap Çeşitleri", "Adana Kebap Porsiyon", 45000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
+    ("Izgara & Kebap Çeşitleri", "Urfa Kebap Porsiyon", 45000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
+    ("Izgara & Kebap Çeşitleri", "Et Şiş Porsiyon", 45000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
+    ("Izgara & Kebap Çeşitleri", "Tavuk Şiş Porsiyon", 30000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
+    ("Izgara & Kebap Çeşitleri", "Tavuk Kanat Porsiyon", 35000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
+    ("Izgara & Kebap Çeşitleri", "Tavuk Pirzola Porsiyon", 35000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
+    ("Izgara & Kebap Çeşitleri", "Köfte Porsiyon", 40000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
+    ("Izgara & Kebap Çeşitleri", "Ciğer Porsiyon", 40000, "Közlenmiş domates, közlenmiş biber, sumaklı soğan, lavaş, bulgur pilavı ve ezme eşliğinde servis edilir."),
     ("Pilav", "Tavuklu Pilav", 22000, None),
     ("Dürüm Çeşitleri", "Tavuk Fajita Dürüm", 25000, None),
     ("Dürüm Çeşitleri", "Kavurmalı Kaşarlı Dürüm", 40000, None),
@@ -130,7 +130,7 @@ CATEGORIES = [
 
 SUBCATEGORIES = {
     "Beratzade Sandviç Menüsü": ["Normal Sandviç", "Çeyrek Sandviç"],
-    "Izgara & Kebap Çeşitleri": ["Dürümler & Ekmek Arası", "Servisler"],
+    "Izgara & Kebap Çeşitleri": ["Dürümler & Ekmek Arası", "Porsiyonlar"],
 }
 
 
@@ -138,8 +138,19 @@ def menu_subcategory(category: str, name: str) -> str | None:
     if category == "Beratzade Sandviç Menüsü":
         return name
     if category == "Izgara & Kebap Çeşitleri":
-        return "Servisler" if name.endswith("Servis") else "Dürümler & Ekmek Arası"
+        return "Porsiyonlar" if name.endswith("Porsiyon") else "Dürümler & Ekmek Arası"
     return None
+
+
+LEGACY_NAME_ALIASES = {
+    normalize_name("Adana Kebap Porsiyon"): ("Adana Kebap Servis",),
+    normalize_name("Et Şiş Porsiyon"): ("Et Şiş Servis",),
+    normalize_name("Tavuk Şiş Porsiyon"): ("Tavuk Şiş Servis",),
+    normalize_name("Tavuk Kanat Porsiyon"): ("Tavuk Kanat Servis",),
+    normalize_name("Tavuk Pirzola Porsiyon"): ("Tavuk Pirzola Servis",),
+    normalize_name("Köfte Porsiyon"): ("Köfte Servis",),
+    normalize_name("Ciğer Porsiyon"): ("Ciğer Servis",),
+}
 
 
 def normalize_name(value: str) -> str:
@@ -151,7 +162,7 @@ def normalize_name(value: str) -> str:
 def _menu_product_id_map() -> dict[str, int]:
     """Known menu rows whose established identity takes precedence over name matching."""
     return {
-        normalize_name("Urfa Kebap Servis"): 613,
+        normalize_name("Urfa Kebap Porsiyon"): 613,
         normalize_name("Fırın Sütlaç"): 621,
     }
 
@@ -320,9 +331,16 @@ def run(*, dry_run: bool = False) -> None:
                     raise RuntimeError(
                         f"Expected approved product ID {preferred_id} for {name!r} in tenant {tenant.id}."
                     )
-                matches = [preferred] if preferred is not None else by_name.get(key, [])
+                matches = [preferred] if preferred is not None else list(by_name.get(key, []))
+                if preferred is None:
+                    for alias in LEGACY_NAME_ALIASES.get(key, ()):
+                        matches.extend(by_name.get(normalize_name(alias), []))
+                    matches = list({product.id: product for product in matches}.values())
             else:
-                matches = by_name.get(key, [])
+                matches = list(by_name.get(key, []))
+                for alias in LEGACY_NAME_ALIASES.get(key, ()):
+                    matches.extend(by_name.get(normalize_name(alias), []))
+                matches = list({product.id: product for product in matches}.values())
             if len(matches) > 1:
                 raise RuntimeError(
                     f"Ambiguous product mapping for {name!r}: "

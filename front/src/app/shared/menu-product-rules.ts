@@ -28,8 +28,12 @@ const normalizeDuplicateValue = (value: string | null | undefined): string =>
   (value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('tr-TR');
 
 function isApprovedUrfaDuplicate(a: CustomerMenuProductLike, b: CustomerMenuProductLike): boolean {
-  return normalizeDuplicateValue(a.name) === 'urfa kebap servis'
-    && normalizeDuplicateValue(b.name) === 'urfa kebap servis'
+  const urfaName = (name: string | null | undefined) => {
+    const normalized = normalizeDuplicateValue(name);
+    return normalized === 'urfa kebap servis' || normalized === 'urfa kebap porsiyon';
+  };
+  return urfaName(a.name)
+    && urfaName(b.name)
     && normalizeDuplicateValue(a.category) === normalizeDuplicateValue(b.category)
     && normalizeDuplicateValue(a.subcategory) === normalizeDuplicateValue(b.subcategory)
     && normalizeDuplicateValue(a.description) === normalizeDuplicateValue(b.description)

@@ -191,8 +191,12 @@ const normalizeDuplicateField = (value: string | null | undefined): string =>
   normalizeMenuText(value ?? '');
 
 function isApprovedUrfaDuplicate(a: PublicTenantMenuProduct, b: PublicTenantMenuProduct): boolean {
-  return normalizeDuplicateField(a.name) === 'urfa kebap servis'
-    && normalizeDuplicateField(b.name) === 'urfa kebap servis'
+  const urfaName = (name: string | null | undefined) => {
+    const normalized = normalizeDuplicateField(name);
+    return normalized === 'urfa kebap servis' || normalized === 'urfa kebap porsiyon';
+  };
+  return urfaName(a.name)
+    && urfaName(b.name)
     && normalizeDuplicateField(a.category) === normalizeDuplicateField(b.category)
     && normalizeDuplicateField(a.subcategory) === normalizeDuplicateField(b.subcategory)
     && a.price_cents === b.price_cents
@@ -213,8 +217,8 @@ function uniqueMenuProducts(products: PublicTenantMenuProduct[]): PublicTenantMe
       // Prefer the business-approved row when it is present; exact canonical
       // spelling is the fallback for a future catalog that has different IDs.
       const existing = result[duplicateIndex];
-      const productIsCanonical = product.id === 613 || product.name.trim() === 'Urfa Kebap Servis';
-      const existingIsCanonical = existing.id === 613 || existing.name.trim() === 'Urfa Kebap Servis';
+      const productIsCanonical = product.id === 613 || product.name.trim() === 'Urfa Kebap Porsiyon';
+      const existingIsCanonical = existing.id === 613 || existing.name.trim() === 'Urfa Kebap Porsiyon';
       if (productIsCanonical && !existingIsCanonical) {
         result[duplicateIndex] = product;
       }

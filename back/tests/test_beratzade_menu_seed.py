@@ -2,6 +2,7 @@ import pytest
 
 from app.seeds.seed_beratzade_menu import (
     CATEGORIES,
+    LEGACY_NAME_ALIASES,
     MENU,
     TENANT_ID,
     _deactivate_known_legacy_rows,
@@ -17,7 +18,7 @@ from app.seeds.seed_beratzade_menu import (
 def test_brochure_subcategories_replace_legacy_meat_and_chicken_groups():
     assert menu_subcategory("Izgara & Kebap Çeşitleri", "Adana Dürüm") == "Dürümler & Ekmek Arası"
     assert menu_subcategory("Izgara & Kebap Çeşitleri", "Köfte Ekmek") == "Dürümler & Ekmek Arası"
-    assert menu_subcategory("Izgara & Kebap Çeşitleri", "Tavuk Şiş Servis") == "Servisler"
+    assert menu_subcategory("Izgara & Kebap Çeşitleri", "Tavuk Şiş Porsiyon") == "Porsiyonlar"
     assert menu_subcategory("Beratzade Sandviç Menüsü", "Çeyrek Sandviç") == "Çeyrek Sandviç"
     assert menu_subcategory("Tost Çeşitleri", "Kaşarlı Tost") is None
     assert all(category in CATEGORIES for category in SUBCATEGORIES)
@@ -35,7 +36,7 @@ def test_admin_category_list_uses_the_restaurant_menu_not_global_catalog():
     )
     categories = tenant_categories_for_ui(session, TENANT_ID)
     assert list(categories) == CATEGORIES
-    assert categories["Izgara & Kebap Çeşitleri"] == ["Dürümler & Ekmek Arası", "Servisler"]
+    assert categories["Izgara & Kebap Çeşitleri"] == ["Dürümler & Ekmek Arası", "Porsiyonlar"]
     session.exec.assert_not_called()
 
 
@@ -49,6 +50,16 @@ def test_approved_menu_catalog_has_92_priced_items_and_16_categories():
     assert soups == {"Mercimek Çorbası": 10000, "Tavuk Suyu Çorbası": 10000}
     assert all("DEMO" not in name.upper() for _, name, _, _ in MENU)
     assert TENANT_ID == 89
+    grill_portions = {
+        name for category, name, _price, _description in MENU
+        if category == "Izgara & Kebap Çeşitleri" and name.endswith("Porsiyon")
+    }
+    assert grill_portions == {
+        "Adana Kebap Porsiyon", "Urfa Kebap Porsiyon", "Et Şiş Porsiyon",
+        "Tavuk Şiş Porsiyon", "Tavuk Kanat Porsiyon", "Tavuk Pirzola Porsiyon",
+        "Köfte Porsiyon", "Ciğer Porsiyon",
+    }
+    assert len(LEGACY_NAME_ALIASES) == 7
 
 
 def test_empty_database_recovery_restores_only_known_tenant_identity():
@@ -115,7 +126,7 @@ def test_requested_beverages_have_the_approved_prices():
 
 def test_existing_product_ids_are_kept_for_approved_duplicate_and_sutlac_alias():
     product_ids = _menu_product_id_map()
-    assert product_ids[normalize_name("Urfa Kebap Servis")] == 613
+    assert product_ids[normalize_name("Urfa Kebap Porsiyon")] == 613
     assert product_ids[normalize_name("Fırın Sütlaç")] == 621
 
 
