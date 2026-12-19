@@ -36,7 +36,7 @@ const product = (id, name, category, image_url = null) => ({
 const products = [
   product(1, 'Menemen', 'Kahvaltı'),
   product(2, 'Tost', 'Kahvaltı'),
-  product(3, 'Adana Kebap', 'Kebaplar ve Izgaralar'),
+  product(3, 'Adana Kebap Servis', 'Kebaplar ve Izgaralar'),
 ];
 const categories = [
   { id: 'kahvalti', name: 'Kahvaltı', products: products.slice(0, 2), subcategories: [] },
@@ -168,6 +168,7 @@ try {
   await page.click('.beratzade-choice-card[data-section="kahvalti"]');
   await page.waitForSelector('.beratzade-group-card');
   assert.equal(await page.$$eval('.beratzade-group-card', cards => cards.length), 8);
+  assert.equal(await page.$$eval('.beratzade-section-quick-nav', navs => navs.length), 1, 'Section landing must show one quick navigation bar');
   assert.ok(await page.$('.beratzade-group-card[data-group="icecek-cesitleri"]'), 'Breakfast must include the drinks group');
   await page.click('.beratzade-group-card[data-group="serpme-kahvalti"]');
   await page.waitForSelector('[data-testid="menu-quick-categories"] button');
@@ -180,6 +181,7 @@ try {
   await page.waitForFunction(() => new URL(location.href).searchParams.get('section') === 'kebap-sulu-yemekler');
   await page.waitForSelector('.beratzade-group-card');
   assert.equal(await page.$$eval('.beratzade-group-card', cards => cards.length), 9, 'Section shortcut must switch to grill groups');
+  assert.equal(await page.$$eval('.beratzade-section-quick-nav', navs => navs.length), 1, 'Grill section landing must not duplicate its quick navigation bar');
   assert.deepEqual(
     await page.$$eval('[data-testid="menu-quick-categories"] button', buttons => buttons.slice(0, 3).map(button => button.textContent.trim())),
     ['Ana Menüye Dön', 'Kahvaltı', 'Kebap & Sulu Yemekler'],
@@ -187,7 +189,7 @@ try {
   );
   await page.click('[data-testid="menu-quick-categories"] button:nth-child(2)');
   await page.waitForFunction(() => new URL(location.href).searchParams.get('section') === 'kahvalti');
-  await page.waitForSelector('.beratzade-group-card');
+  await page.waitForFunction(() => document.querySelectorAll('.beratzade-group-card').length === 8);
   assert.equal(await page.$$eval('.beratzade-group-card', cards => cards.length), 8, 'Section shortcut must switch back to breakfast groups');
   assert.match(new URL(page.url()).searchParams.get('section'), /kahvalti/);
 
@@ -201,7 +203,8 @@ try {
   await page.click('.beratzade-group-card[data-group="izgara-kebap"]');
   await page.waitForSelector('.public-menu-product[data-product-key="product:3"]');
   const rendered = await page.$eval('.public-menu-product[data-product-key="product:3"]', card => card.innerText);
-  assert.match(rendered, /Adana Kebap/);
+  assert.match(rendered, /Adana Kebap Porsiyon/);
+  assert.doesNotMatch(rendered, /Servis/);
   assert.match(rendered, /₺1,00/);
   await page.click('.public-menu-product-card');
   await page.waitForSelector('.public-menu-detail[data-product-key="product:3"]');

@@ -203,7 +203,7 @@
               >×</button>
             }
           </div>
-          @if (isBeratzadeGroupView() || isBeratzadeSectionLanding()) {
+          @if (isBeratzadeGroupView()) {
             @if (activeBeratzadeSection(); as section) {
               <nav class="menu-quick-categories" [attr.aria-label]="section.labelKey | translate" data-testid="menu-quick-categories">
                 <button type="button" (click)="backToBeratzadeLanding()">{{ 'MENU_EXPERIENCE.MAIN_MENU' | translate }}</button>
