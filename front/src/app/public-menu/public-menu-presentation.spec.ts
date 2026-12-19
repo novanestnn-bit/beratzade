@@ -76,6 +76,7 @@ describe('restaurant public menu presentation', () => {
     expect(BERATZADE_MENU_SECTIONS[1].groups.find(group => group.id === 'icecek-cesitleri')?.image).toBe('/menu-categories/icecekler.webp');
     expect(BERATZADE_MENU_SECTIONS.map(section => section.groups.some(group => group.id === 'icecek-cesitleri'))).toEqual([true, true]);
     expect(BERATZADE_MENU_SECTIONS[1].groups.find(group => group.id === 'corba-cesitleri')?.image).toBe('/menu-categories/gunun-corbalari.webp');
+    expect(BERATZADE_MENU_SECTIONS[1].groups.find(group => group.id === 'gunluk-sulu-yemekler')?.image).toBe('/menu-images/beratzade/gunluk-sulu-yemekler.jpg');
     for (const section of BERATZADE_MENU_SECTIONS) {
       expect(new Set(section.groups.map(group => group.image)).size).toBe(section.groups.length);
     }

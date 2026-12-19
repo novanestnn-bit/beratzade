@@ -51,7 +51,7 @@ export const BERATZADE_MENU_SECTIONS: BeratzadeMenuSection[] = [
     imageAlt: 'Izgara kebap çeşitleri',
     groups: [
       { id: 'corba-cesitleri', label: 'Çorba Çeşitleri', labelKey: '', image: '/menu-categories/gunun-corbalari.webp' },
-      { id: 'gunluk-sulu-yemekler', label: 'Günlük Sulu Yemekler', labelKey: '', image: '/menu-images/beratzade/tavuk-pirzola.png' },
+      { id: 'gunluk-sulu-yemekler', label: 'Günlük Sulu Yemekler', labelKey: '', image: '/menu-images/beratzade/gunluk-sulu-yemekler.jpg' },
       { id: 'izgara-kebap', label: 'Izgara & Kebap Çeşitleri', labelKey: '', image: '/menu-images/beratzade/geleneksel-adana-kebab-tabag.png' },
       { id: 'durum-cesitleri', label: 'Dürüm Çeşitleri', labelKey: '', image: '/menu-images/beratzade/adana-durum-orjinal.png' },
       { id: 'pilav', label: 'Pilav Çeşitleri', labelKey: '', image: '/menu-images/beratzade/tavuk-pilav.png' },

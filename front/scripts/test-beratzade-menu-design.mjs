@@ -181,6 +181,9 @@ try {
   await page.waitForFunction(() => new URL(location.href).searchParams.get('section') === 'kebap-sulu-yemekler');
   await page.waitForSelector('.beratzade-group-card');
   assert.equal(await page.$$eval('.beratzade-group-card', cards => cards.length), 9, 'Section shortcut must switch to grill groups');
+  const dailyMealsImage = await page.$eval('.beratzade-group-card[data-group="gunluk-sulu-yemekler"] img', image => image.src);
+  assert.equal(new URL(dailyMealsImage).pathname, '/menu-images/beratzade/gunluk-sulu-yemekler.jpg');
+  assert.equal(await page.evaluate(async src => (await fetch(src)).ok, dailyMealsImage), true, 'Daily meals category photo must be reachable');
   assert.equal(await page.$$eval('.beratzade-section-quick-nav', navs => navs.length), 1, 'Grill section landing must not duplicate its quick navigation bar');
   assert.deepEqual(
     await page.$$eval('[data-testid="menu-quick-categories"] button', buttons => buttons.slice(0, 3).map(button => button.textContent.trim())),
