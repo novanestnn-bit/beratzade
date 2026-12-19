@@ -13,7 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer, Meta, SafeResourceUrl, SafeStyle, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { timeout } from 'rxjs';
+import { retry, throwError, timeout, timer } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   ApiService,
@@ -57,6 +57,8 @@ import {
   styleUrls: ['../book/book.component.scss', './public-menu.component.scss'],
 })
 export class PublicMenuComponent implements OnInit, OnDestroy {
+  private readonly publicRequestTimeoutMs = 30000;
+  private readonly publicRequestRetryCount = 3;
   readonly resolvePublicPrimaryColor = resolvePublicPrimaryColor;
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -204,7 +206,10 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
   }
 
   private loadTenant(refParam: string): void {
-    this.api.getPublicTenant(refParam).pipe(timeout(15000)).subscribe({
+    this.api.getPublicTenant(refParam).pipe(
+      timeout(this.publicRequestTimeoutMs),
+      this.retryTransientPublicRequest(),
+    ).subscribe({
       next: (t) => {
         this.tenant.set(t);
         this.tenantId.set(t.id);
@@ -247,7 +252,11 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
   private loadMenu(tenantId: number): void {
     this.menuLoading.set(true);
     const version = ++this.menuRequestVersion;
-    this.api.getPublicTenantMenu(tenantId).pipe(timeout(20000), takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.getPublicTenantMenu(tenantId).pipe(
+      timeout(this.publicRequestTimeoutMs),
+      this.retryTransientPublicRequest(),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
       next: (data) => {
         if (version !== this.menuRequestVersion) return;
         this.refreshFailed.set(false);
@@ -272,7 +281,11 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
     if (!tid) return;
     if (!background) this.menuLoading.set(true);
     const version = ++this.menuRequestVersion;
-    this.api.getPublicTenantMenu(tid).pipe(timeout(20000), takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.getPublicTenantMenu(tid).pipe(
+      timeout(this.publicRequestTimeoutMs),
+      this.retryTransientPublicRequest(),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
       next: (data) => {
         if (version !== this.menuRequestVersion) return;
         this.refreshFailed.set(false);
@@ -291,6 +304,24 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
         this.updateDocumentTitle();
       },
     });
+  }
+
+  private retryTransientPublicRequest<T>() {
+    return retry<T>({
+      count: this.publicRequestRetryCount,
+      delay: (error: unknown, retryCount: number) => {
+        if (!this.isTransientPublicRequestError(error)) return throwError(() => error);
+        return timer(Math.min(1000 * 2 ** (retryCount - 1), 4000));
+      },
+      resetOnSuccess: true,
+    });
+  }
+
+  private isTransientPublicRequestError(error: unknown): boolean {
+    if (error instanceof Error && error.name === 'TimeoutError') return true;
+    if (!error || typeof error !== 'object' || !('status' in error)) return false;
+    const status = (error as { status: unknown }).status;
+    return status === 0 || status === 408 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
   }
 
   categories(): PublicTenantMenuCategory[] {
